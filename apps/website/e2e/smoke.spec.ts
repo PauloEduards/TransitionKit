@@ -59,3 +59,18 @@ test("unknown slug returns 404", async ({ page }) => {
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "This page doesn't exist." })).toBeVisible();
 });
+
+test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("previews stay paused until the visitor presses play", async ({ page }) => {
+        await page.goto("/transitions");
+        const previewOverlays = page.locator('[data-tmk-overlay="contained"]');
+
+        await page.waitForTimeout(2500);
+        await expect(previewOverlays).toHaveCount(0);
+
+        await page.getByRole("button", { name: "Play previews" }).click();
+        await expect(previewOverlays.first()).toBeAttached({ timeout: 5000 });
+    });
+});

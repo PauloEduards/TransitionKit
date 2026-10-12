@@ -1,36 +1,45 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { TransitionLink } from "@transmotionkit/transitions/runtime/TransitionLink";
 
+import { usePlayback } from "@/components/studio/playback";
+import { PlaybackToggle } from "@/components/studio/PlaybackToggle";
 import { PreviewStage } from "@/components/studio/PreviewStage";
+import { useInView } from "@/components/studio/useInView";
 import { catalog } from "@/lib/catalog";
 
-/** Live stage that plays every transition in turn. */
+/** Live stage that plays every transition in turn — only while on screen and not paused. */
 export function HeroShowcase() {
+    const ref = useRef<HTMLElement>(null);
+    const visible = useInView(ref, 0.2);
+    const { paused } = usePlayback();
     const [index, setIndex] = useState(0);
     const entry = catalog[index % catalog.length];
     const next = useCallback(() => setIndex((i) => i + 1), []);
 
     return (
-        <figure className="space-y-3">
+        <figure ref={ref} className="space-y-3">
             <PreviewStage
                 entry={entry}
                 options={entry.defaults}
-                autoplay
+                autoplay={visible && !paused}
                 onCycle={next}
                 className="shadow-[0_40px_120px_-40px_color-mix(in_srgb,var(--color-accent)_35%,transparent)]"
             />
-            <figcaption className="flex items-center justify-between gap-4 text-sm">
+            <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
                 <span className="text-text-muted">
                     Playing <span className="text-text">{entry.name}</span>
                 </span>
-                <TransitionLink
-                    href={`/transitions/${entry.slug}`}
-                    className="text-accent underline-offset-4 hover:underline"
-                >
-                    Customize this one
-                </TransitionLink>
+                <span className="flex items-center gap-1">
+                    <PlaybackToggle />
+                    <TransitionLink
+                        href={`/transitions/${entry.slug}`}
+                        className="px-2 text-accent underline-offset-4 hover:underline"
+                    >
+                        Customize this one
+                    </TransitionLink>
+                </span>
             </figcaption>
         </figure>
     );

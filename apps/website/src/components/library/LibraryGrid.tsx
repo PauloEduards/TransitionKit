@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 
+import { PlaybackToggle } from "@/components/studio/PlaybackToggle";
 import { catalog, categories, categoryLabel } from "@/lib/catalog";
 import { cx } from "@/lib/cx";
 import { TransitionCard } from "./TransitionCard";
@@ -48,14 +49,17 @@ export function LibraryGrid() {
                     })}
                 </div>
 
-                <input
-                    type="search"
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Search transitions"
-                    aria-label="Search transitions"
-                    className="h-10 w-full rounded-pill border border-border bg-surface/50 px-4 text-sm text-text outline-none placeholder:text-text-subtle focus:border-accent/60 sm:w-64"
-                />
+                <div className="flex items-center gap-2">
+                    <PlaybackToggle />
+                    <input
+                        type="search"
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        placeholder="Search transitions"
+                        aria-label="Search transitions"
+                        className="h-10 w-full rounded-pill border border-border bg-surface/50 px-4 text-sm text-text outline-none placeholder:text-text-subtle focus:border-accent/60 sm:w-64"
+                    />
+                </div>
             </div>
 
             {results.length === 0 ? (

@@ -6,11 +6,14 @@ import { TransitionLink } from "@transmotionkit/transitions/runtime/TransitionLi
 
 import { PreviewStage } from "@/components/studio/PreviewStage";
 import { categoryLabel } from "@/lib/catalog";
+import { usePlayback } from "@/components/studio/playback";
 import { usePreviewBudget } from "./usePreviewBudget";
 
 export function TransitionCard({ entry }: { entry: CatalogEntry }) {
     const ref = useRef<HTMLDivElement>(null);
-    const animate = usePreviewBudget(entry.slug, ref);
+    const granted = usePreviewBudget(entry.slug, ref);
+    const { paused } = usePlayback();
+    const animate = granted && !paused;
 
     return (
         <div ref={ref}>

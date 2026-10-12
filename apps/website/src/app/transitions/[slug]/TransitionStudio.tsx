@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { CodePanel } from "@/components/studio/CodePanel";
 import { CustomizePanel } from "@/components/studio/CustomizePanel";
+import { usePlayback } from "@/components/studio/playback";
+import { PlaybackToggle } from "@/components/studio/PlaybackToggle";
 import { PreviewStage } from "@/components/studio/PreviewStage";
+import { useInView } from "@/components/studio/useInView";
 import { Button } from "@/components/ui/Button";
 import { tabIds, Tabs } from "@/components/ui/Tabs";
 import { findEntry } from "@/lib/catalog";
@@ -23,6 +26,9 @@ export function TransitionStudio({ slug, sources }: { slug: string; sources: { T
     const [view, setView] = useState<View>("preview");
     const [options, setOptions] = useState(() => clone(entry?.defaults ?? {}));
     const [replayKey, setReplayKey] = useState(0);
+    const stageRef = useRef<HTMLDivElement>(null);
+    const visible = useInView(stageRef, 0.2);
+    const { paused } = usePlayback();
 
     if (!entry) return null;
 
@@ -35,6 +41,7 @@ export function TransitionStudio({ slug, sources }: { slug: string; sources: { T
 
                 {view === "preview" && (
                     <div className="flex gap-2">
+                        <PlaybackToggle />
                         <Button variant="ghost" size="sm" disabled={!changed} onClick={() => setOptions(clone(entry.defaults))}>
                             Reset
                         </Button>
@@ -46,6 +53,7 @@ export function TransitionStudio({ slug, sources }: { slug: string; sources: { T
             </div>
 
             <div
+                ref={stageRef}
                 role="tabpanel"
                 id={tabIds("studio", view).panel}
                 aria-labelledby={tabIds("studio", view).tab}
@@ -53,7 +61,7 @@ export function TransitionStudio({ slug, sources }: { slug: string; sources: { T
             >
                 {view === "preview" ? (
                     <>
-                        <PreviewStage entry={entry} options={options} autoplay replayKey={replayKey} />
+                        <PreviewStage entry={entry} options={options} autoplay={visible && !paused} replayKey={replayKey} />
                         <div className="space-y-3">
                             <h2 className="text-lg font-semibold text-text">Customize</h2>
                             <CustomizePanel
