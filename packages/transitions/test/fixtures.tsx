@@ -59,3 +59,12 @@ export function createFakeAdapter(): FakeAdapter {
         },
     };
 }
+
+export const throwingTransition = defineTransition<FixtureOptions>({
+    name: "throwing",
+    defaults: { color: "#123456" },
+    View: () => <div data-testid="throwing-panel" />,
+    build: () => {
+        throw new Error("build exploded");
+    },
+});

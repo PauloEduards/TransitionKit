@@ -170,6 +170,20 @@ export function TransitionRoot({
         [contained, setState],
     );
 
+    // A failing transition must never leave a click-blocking overlay behind:
+    // clean up, and still take the user where they were going.
+    const handleError = useCallback(
+        (current: OverlayRequest, error: unknown) => {
+            if (current.id !== activeId.current) return;
+            console.error("[TransMotionKit] transition failed; navigating without it.", error);
+
+            const navigated = stateRef.current !== "covering";
+            cancel();
+            if (!navigated && current.mode !== "back") latest.current.adapter.navigate(current.href);
+        },
+        [cancel],
+    );
+
     // Browser back/forward: cancel an active transition, or reveal the new page.
     useEffect(() => {
         if (contained) return;
@@ -210,6 +224,7 @@ export function TransitionRoot({
                     contained={contained}
                     onCovered={() => handleCovered(request)}
                     onDone={() => handleDone(request)}
+                    onError={(error) => handleError(request, error)}
                 />
             )}
             {!contained && <div ref={liveRef} aria-live="polite" style={visuallyHidden} />}

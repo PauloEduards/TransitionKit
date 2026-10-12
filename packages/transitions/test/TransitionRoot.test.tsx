@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 
 import { useTransitionKit, type TransitionState } from "../runtime/context";
 import { TransitionRoot } from "../runtime/TransitionRoot";
-import { createFakeAdapter, instantTransition, type FakeAdapter } from "./fixtures";
+import { createFakeAdapter, instantTransition, throwingTransition, type FakeAdapter } from "./fixtures";
 import { reducedMotion } from "./setup";
 
 function Trigger({ href = "/about" }: { href?: string }) {
@@ -197,4 +197,38 @@ test("useTransitionKit throws outside a root", () => {
         "useTransitionKit must be used inside <TransitionProvider> or <TransitionRoot>.",
     );
     errors.mockRestore();
+});
+
+describe("failure containment", () => {
+    test("a build() that throws falls back to plain navigation and clears the overlay", async () => {
+        const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+        const { adapter, states } = setup({ transition: throwingTransition });
+
+        await userEvent.click(screen.getByText("go"));
+
+        await waitFor(() => expect(states.at(-1)).toBe("idle"));
+        expect(overlay()).toBeNull();
+        expect(adapter.navigated).toEqual(["/about"]);
+        expect(errors).toHaveBeenCalled();
+        errors.mockRestore();
+    });
+
+    test("a rejected waitForReady clears the overlay instead of blocking the page", async () => {
+        const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+        const adapter = createFakeAdapter();
+        adapter.waitForReady = () => Promise.reject(new Error("router exploded"));
+        const states: TransitionState[] = [];
+        render(
+            <TransitionRoot adapter={adapter} transition={instantTransition} onStateChange={(s) => states.push(s)}>
+                <Trigger />
+            </TransitionRoot>,
+        );
+
+        await userEvent.click(screen.getByText("go"));
+
+        await waitFor(() => expect(states.at(-1)).toBe("idle"));
+        expect(overlay()).toBeNull();
+        expect(adapter.navigated).toEqual(["/about"]);
+        errors.mockRestore();
+    });
 });

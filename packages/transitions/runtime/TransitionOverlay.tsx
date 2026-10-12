@@ -26,6 +26,8 @@ type Props = {
     /** Called once the screen is covered; resolves when it is safe to reveal. */
     onCovered: () => Promise<void>;
     onDone: () => void;
+    /** Any failure while building or running; the root cleans up and navigates. */
+    onError: (error: unknown) => void;
 };
 
 const FADE_SECONDS = 0.15;
@@ -73,7 +75,7 @@ function playToEnd(tl: gsap.core.Timeline): Promise<void> {
     });
 }
 
-export function TransitionOverlay({ request, contained, onCovered, onDone }: Props) {
+export function TransitionOverlay({ request, contained, onCovered, onDone, onError }: Props) {
     const rootRef = useRef<HTMLDivElement>(null);
     const [size, setSize] = useState<{ width: number; height: number } | null>(() =>
         contained ? null : { width: window.innerWidth, height: window.innerHeight },
@@ -94,10 +96,16 @@ export function TransitionOverlay({ request, contained, onCovered, onDone }: Pro
             let cancelled = false;
             const { definition, options, origin, mode } = request;
 
-            const timelines =
-                mode === "fade"
-                    ? buildFade(root.firstElementChild as Element)
-                    : definition.build({ root, ...size, origin }, options as never);
+            let timelines: TransitionTimelines;
+            try {
+                timelines =
+                    mode === "fade"
+                        ? buildFade(root.firstElementChild as Element)
+                        : definition.build({ root, ...size, origin }, options as never);
+            } catch (error) {
+                onError(error);
+                return;
+            }
 
             gsap.set(timelineTargets(timelines), { willChange: "transform" });
 
@@ -118,7 +126,9 @@ export function TransitionOverlay({ request, contained, onCovered, onDone }: Pro
                 onDone();
             };
 
-            void run();
+            run().catch((error: unknown) => {
+                if (!cancelled) onError(error);
+            });
 
             return () => {
                 cancelled = true;
