@@ -17,7 +17,6 @@ export default defineConfig({
         reuseExistingServer: !process.env.CI,
         timeout: 300_000,
         env: {
-            REGISTRY_BASE_URL: `http://localhost:${PORT}`,
             NEXT_PUBLIC_SITE_URL: `http://localhost:${PORT}`,
         },
     },

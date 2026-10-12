@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 
+import { resolveBaseUrl } from "./registry/baseUrl";
 import { emitRegistry } from "./registry/emit";
 
 const { values } = parseArgs({
@@ -16,9 +17,8 @@ if (!values.out || !values.catalog) {
     process.exit(1);
 }
 
-const baseUrl = (values["base-url"] ?? process.env.REGISTRY_BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-
 try {
+    const baseUrl = values["base-url"]?.replace(/\/$/, "") ?? resolveBaseUrl(process.env);
     await emitRegistry({ outDir: resolve(values.out), catalogFile: resolve(values.catalog), baseUrl });
     console.log(`Registry written to ${values.out} (base URL ${baseUrl})`);
 } catch (error) {

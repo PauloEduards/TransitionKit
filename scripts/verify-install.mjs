@@ -10,7 +10,7 @@ const PORT = 3100;
 const BASE = `http://localhost:${PORT}`;
 const ROOT = resolve(import.meta.dirname, "..");
 const WEBSITE = join(ROOT, "apps", "website");
-const env = { ...process.env, REGISTRY_BASE_URL: BASE, NEXT_PUBLIC_SITE_URL: BASE, CI: "1" };
+const env = { ...process.env, NEXT_PUBLIC_SITE_URL: BASE, CI: "1" };
 
 const run = (command, cwd) => {
     console.log(`\n$ ${command}  (${cwd})`);
