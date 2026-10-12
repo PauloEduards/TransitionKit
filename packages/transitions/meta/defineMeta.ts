@@ -29,6 +29,11 @@ export type TransitionMeta = {
     category: string;
     description: string;
     controls: Control[];
+    /**
+     * Budget rules this transition is allowed to break, with the reason in a
+     * comment next to it. Reviewed explicitly; keep empty whenever possible.
+     */
+    budgetExceptions?: "strokeWidth"[];
 };
 
 export function defineMeta(meta: TransitionMeta): TransitionMeta {

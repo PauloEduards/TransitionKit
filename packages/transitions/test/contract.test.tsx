@@ -76,10 +76,11 @@ describe.each(entries)("$folder", ({ folder, definition, meta }) => {
         expect(totalDuration(timelines)).toBeLessThanOrEqual(MAX_DURATION);
     });
 
-    test("uses no forbidden properties", () => {
+    test("uses no forbidden properties (beyond declared budget exceptions)", () => {
         const { timelines } = mount(definition);
+        const allowed = new Set<string>(meta?.budgetExceptions ?? []);
 
-        expect(findForbiddenProps(timelines)).toEqual([]);
+        expect(findForbiddenProps(timelines).filter((prop) => !allowed.has(prop))).toEqual([]);
     });
 
     test("meta slug equals folder name and every control key exists in defaults", () => {
@@ -105,4 +106,6 @@ describe.each(entries)("$folder", ({ folder, definition, meta }) => {
     });
 });
 
-test.skipIf(entries.length > 0)("no transitions yet", () => {});
+test("discovers at least one transition", () => {
+    expect(entries.length).toBeGreaterThanOrEqual(1);
+});
