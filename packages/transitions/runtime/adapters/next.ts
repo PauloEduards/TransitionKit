@@ -9,6 +9,19 @@ function afterTwoFrames(callback: () => void) {
     requestAnimationFrame(() => requestAnimationFrame(callback));
 }
 
+// ~5s at 60fps — past the runtime's readyTimeout, which reveals anyway.
+const MAX_SEARCH_FRAMES = 300;
+
+/** Resolves once the browser URL shows `search` on the current pathname. */
+function waitForSearch(search: string, resolve: () => void) {
+    let frames = 0;
+    const check = () => {
+        if (window.location.search === search) afterTwoFrames(resolve);
+        else if (++frames < MAX_SEARCH_FRAMES) requestAnimationFrame(check);
+    };
+    check();
+}
+
 /**
  * Next.js App Router adapter. The only runtime file that knows about Next.
  * Search params are read from `location` on demand: `useSearchParams` would
@@ -19,13 +32,15 @@ export function useNextAdapter(): RouterAdapter {
     const pathname = usePathname();
 
     const pathnameRef = useRef(pathname);
-    const pending = useRef<{ pathname: string; resolve: () => void } | null>(null);
+    // Resolves on the first pathname change after navigating. Any change counts,
+    // so redirects and trailing-slash rewrites never stall the cover.
+    const pending = useRef<{ from: string; resolve: () => void } | null>(null);
 
     useEffect(() => {
         pathnameRef.current = pathname;
 
         const waiting = pending.current;
-        if (waiting && waiting.pathname === pathname) {
+        if (waiting && waiting.from !== pathname) {
             pending.current = null;
             afterTwoFrames(waiting.resolve);
         }
@@ -36,12 +51,12 @@ export function useNextAdapter(): RouterAdapter {
             navigate: (href) => router.push(href),
             waitForReady: (href) =>
                 new Promise<void>((resolve) => {
-                    const target = new URL(href, window.location.href).pathname;
+                    const target = new URL(href, window.location.href);
 
-                    if (target === pathnameRef.current) {
-                        afterTwoFrames(resolve);
+                    if (target.pathname === pathnameRef.current) {
+                        waitForSearch(target.search, resolve);
                     } else {
-                        pending.current = { pathname: target, resolve };
+                        pending.current = { from: pathnameRef.current, resolve };
                     }
                 }),
             currentHref: () => window.location.href,
