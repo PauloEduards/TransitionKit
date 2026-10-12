@@ -232,3 +232,14 @@ describe("failure containment", () => {
         errors.mockRestore();
     });
 });
+
+test("scrolls to the top instantly under the cover, even with CSS smooth scrolling", async () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const { states } = setup();
+
+    await userEvent.click(screen.getByText("go"));
+    await waitFor(() => expect(states.at(-1)).toBe("navigating"));
+
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: "instant" });
+    scrollTo.mockRestore();
+});

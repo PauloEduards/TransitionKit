@@ -146,7 +146,8 @@ export function TransitionRoot({
             if (current.mode !== "back") {
                 setState("navigating");
                 router.navigate(current.href);
-                if (!contained) window.scrollTo(0, 0);
+                // "instant" overrides CSS scroll-behavior: smooth, which would scroll visibly during reveal.
+                if (!contained) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
             }
 
             await Promise.race([router.waitForReady(current.href), delay(timeout)]);
