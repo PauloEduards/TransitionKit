@@ -132,7 +132,7 @@ export function TransitionOverlay({ request, contained, onCovered, onDone }: Pro
     return (
         <div
             ref={rootRef}
-            data-tmk-overlay=""
+            data-tmk-overlay={contained ? "contained" : "fixed"}
             aria-hidden="true"
             style={contained ? containedStyle : fixedStyle}
         >

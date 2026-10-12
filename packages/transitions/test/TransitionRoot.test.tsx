@@ -53,6 +53,7 @@ test("removes the overlay from the DOM after idle", async () => {
 
     await userEvent.click(screen.getByText("go"));
     expect(screen.getByTestId("panel")).toBeTruthy();
+    expect(overlay()?.getAttribute("data-tmk-overlay")).toBe("fixed");
     await waitFor(() => expect(states.at(-1)).toBe("navigating"));
 
     act(() => adapter.ready());
@@ -165,6 +166,7 @@ test("contained: overlay is absolutely positioned and focus is not moved", async
 
     await userEvent.click(screen.getByText("go"));
     expect((overlay() as HTMLElement).style.position).toBe("absolute");
+    expect(overlay()?.getAttribute("data-tmk-overlay")).toBe("contained");
     await waitFor(() => expect(states.at(-1)).toBe("navigating"));
     act(() => adapter.ready());
     await waitFor(() => expect(states.at(-1)).toBe("idle"));
