@@ -6,9 +6,7 @@ const nextConfig: NextConfig = {
         root: path.resolve(__dirname, "../.."),
     },
 
-    transpilePackages: [
-        "@transition-system/core",
-    ],
+    transpilePackages: ["@transmotionkit/transitions"],
 };
 
 export default nextConfig;
