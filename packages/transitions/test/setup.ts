@@ -8,7 +8,8 @@ gsap.registerPlugin(useGSAP);
 export const reducedMotion = { matches: false };
 
 // jsdom has no matchMedia; tests flip `reducedMotion.matches` to simulate the OS setting.
-Object.defineProperty(window, "matchMedia", {
+// Node-environment tests (registry) have no window at all.
+if (typeof window !== "undefined") Object.defineProperty(window, "matchMedia", {
     writable: true,
     value: (query: string) => ({
         get matches() {
@@ -25,6 +26,6 @@ Object.defineProperty(window, "matchMedia", {
 });
 
 afterEach(() => {
-    cleanup();
+    if (typeof window !== "undefined") cleanup();
     reducedMotion.matches = false;
 });

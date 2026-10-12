@@ -15,7 +15,7 @@ export type NumberControl = BaseControl & {
 
 export type SelectControl = BaseControl & {
     type: "select";
-    options: { label: string; value: string }[];
+    options: readonly { label: string; value: string }[];
 };
 
 export type ToggleControl = BaseControl & { type: "toggle" };
