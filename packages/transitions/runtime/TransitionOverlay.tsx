@@ -1,0 +1,154 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+
+import { timelineTargets } from "./timelineTargets";
+import type { AnyTransition, TransitionTimelines } from "./types";
+
+gsap.registerPlugin(useGSAP);
+
+export type OverlayMode = "full" | "fade" | "back";
+
+export type OverlayRequest = {
+    id: number;
+    href: string;
+    definition: AnyTransition;
+    options: Record<string, unknown>;
+    origin: { x: number; y: number };
+    mode: OverlayMode;
+};
+
+type Props = {
+    request: OverlayRequest;
+    contained: boolean;
+    /** Called once the screen is covered; resolves when it is safe to reveal. */
+    onCovered: () => Promise<void>;
+    onDone: () => void;
+};
+
+const FADE_SECONDS = 0.15;
+
+const fixedStyle: CSSProperties = {
+    position: "fixed",
+    inset: 0,
+    zIndex: 2147483000,
+    overflow: "hidden",
+    pointerEvents: "auto",
+};
+
+const containedStyle: CSSProperties = {
+    position: "absolute",
+    inset: 0,
+    zIndex: 10,
+    overflow: "hidden",
+    pointerEvents: "auto",
+};
+
+function fadeColor(options: Record<string, unknown>): string {
+    if (typeof options.color === "string") return options.color;
+    if (Array.isArray(options.colors) && typeof options.colors[0] === "string") {
+        return options.colors[0];
+    }
+    return "#000";
+}
+
+function buildFade(panel: Element): TransitionTimelines {
+    return {
+        cover: gsap
+            .timeline({ paused: true })
+            .fromTo(panel, { autoAlpha: 0 }, { autoAlpha: 1, duration: FADE_SECONDS })
+            .addLabel("covered"),
+        reveal: gsap
+            .timeline({ paused: true })
+            .to(panel, { autoAlpha: 0, duration: FADE_SECONDS }),
+    };
+}
+
+function playToEnd(tl: gsap.core.Timeline): Promise<void> {
+    return new Promise((resolve) => {
+        tl.eventCallback("onComplete", () => resolve());
+        tl.play();
+    });
+}
+
+export function TransitionOverlay({ request, contained, onCovered, onDone }: Props) {
+    const rootRef = useRef<HTMLDivElement>(null);
+    const [size, setSize] = useState<{ width: number; height: number } | null>(() =>
+        contained ? null : { width: window.innerWidth, height: window.innerHeight },
+    );
+
+    // Contained overlays take their parent's size; measured once, before paint.
+    useLayoutEffect(() => {
+        if (!contained || !rootRef.current) return;
+        const rect = rootRef.current.getBoundingClientRect();
+        setSize({ width: rect.width, height: rect.height });
+    }, [contained]);
+
+    useGSAP(
+        () => {
+            const root = rootRef.current;
+            if (!size || !root) return;
+
+            let cancelled = false;
+            const { definition, options, origin, mode } = request;
+
+            const timelines =
+                mode === "fade"
+                    ? buildFade(root.firstElementChild as Element)
+                    : definition.build({ root, ...size, origin }, options as never);
+
+            gsap.set(timelineTargets(timelines), { willChange: "transform" });
+
+            const run = async () => {
+                if (mode === "back") {
+                    timelines.cover.progress(1);
+                } else {
+                    await playToEnd(timelines.cover);
+                }
+                if (cancelled) return;
+
+                await onCovered();
+                if (cancelled) return;
+
+                await playToEnd(timelines.reveal);
+                if (cancelled) return;
+
+                onDone();
+            };
+
+            void run();
+
+            return () => {
+                cancelled = true;
+            };
+        },
+        { scope: rootRef, dependencies: [size] },
+    );
+
+    const View = request.definition.View;
+
+    return (
+        <div
+            ref={rootRef}
+            data-tmk-overlay=""
+            aria-hidden="true"
+            style={contained ? containedStyle : fixedStyle}
+        >
+            {size &&
+                (request.mode === "fade" ? (
+                    <div
+                        data-tmk-fade=""
+                        style={{
+                            position: "absolute",
+                            inset: 0,
+                            background: fadeColor(request.options),
+                        }}
+                    />
+                ) : (
+                    <View options={request.options as never} width={size.width} height={size.height} />
+                ))}
+        </div>
+    );
+}

@@ -1,3 +1,4 @@
+import { timelineTargets } from "../runtime/timelineTargets";
 import type { TransitionTimelines } from "../runtime/types";
 
 export const MAX_ELEMENTS = 60;
@@ -23,15 +24,7 @@ function tweensOf(t: TransitionTimelines): gsap.core.Tween[] {
 }
 
 export function collectTargets(t: TransitionTimelines): Set<Element> {
-    const targets = new Set<Element>();
-
-    for (const tween of tweensOf(t)) {
-        for (const target of tween.targets()) {
-            if (target instanceof Element) targets.add(target);
-        }
-    }
-
-    return targets;
+    return new Set(timelineTargets(t));
 }
 
 export function totalDuration(t: TransitionTimelines): number {
