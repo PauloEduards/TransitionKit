@@ -1,6 +1,6 @@
 import type { NumberControl } from "../meta/defineMeta";
 import { getOptionValue, setOptionValue } from "../meta/optionPath";
-import { isCompleteHex, sanitizeNumber } from "../meta/sanitize";
+import { isCompleteHex, normalizeHex, sanitizeNumber } from "../meta/sanitize";
 import { createPreviewAdapter } from "../runtime/adapters/preview";
 
 const num = (min: number, max: number, step: number): NumberControl => ({
@@ -48,12 +48,27 @@ test("sanitizeNumber snaps to step without float noise", () => {
     expect(sanitizeNumber("1.26", num(0.4, 2, 0.05), 1)).toBe(1.25);
 });
 
-test.each(["#2", "#22D3E", "22D3EE", "", "#GGGGGG"])("isCompleteHex rejects %j", (value) => {
+test("sanitizeNumber accepts a decimal comma", () => {
+    expect(sanitizeNumber("1,5", num(0.4, 2, 0.05), 1)).toBe(1.5);
+});
+
+// While typing, only a full 6-digit hex reaches the preview ("#22D" is a prefix of "#22D3EE").
+test.each(["#2", "#22D", "#22D3E", "22D3EE", "", "#GGGGGG"])("isCompleteHex rejects %j", (value) => {
     expect(isCompleteHex(value)).toBe(false);
 });
 
-test.each(["#22D", "#22D3EE", "#22d3ee"])("isCompleteHex accepts %j", (value) => {
+test.each(["#22D3EE", "#22d3ee"])("isCompleteHex accepts %j", (value) => {
     expect(isCompleteHex(value)).toBe(true);
+});
+
+test("normalizeHex expands 3-digit hex and uppercases", () => {
+    expect(normalizeHex("#22D")).toBe("#2222DD");
+    expect(normalizeHex("#22d3ee")).toBe("#22D3EE");
+    expect(normalizeHex("22d3ee")).toBe("#22D3EE");
+});
+
+test.each(["#2", "#22D3E", "", "#GGG"])("normalizeHex returns null for %j", (value) => {
+    expect(normalizeHex(value)).toBeNull();
 });
 
 test("preview adapter swaps the simulated page on navigate and is ready next frame", async () => {

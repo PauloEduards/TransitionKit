@@ -4,7 +4,8 @@ import type { NumberControl } from "./defineMeta";
 export function sanitizeNumber(raw: string | number, control: NumberControl, fallback: number): number {
     if (typeof raw === "string" && raw.trim() === "") return fallback;
 
-    const value = Number(raw);
+    // Locales with a decimal comma type "1,5".
+    const value = Number(typeof raw === "string" ? raw.replace(",", ".") : raw);
     if (!Number.isFinite(value)) return fallback;
 
     const { min, max, step } = control;
@@ -15,6 +16,15 @@ export function sanitizeNumber(raw: string | number, control: NumberControl, fal
     return Number(Math.min(max, snapped).toFixed(decimals));
 }
 
+/** A full #RRGGBB value — the only form pushed live while someone types. */
 export function isCompleteHex(value: string): boolean {
-    return /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value);
+    return /^#[0-9a-f]{6}$/i.test(value);
+}
+
+/** "#RGB" / "#RRGGBB" (with or without "#") → "#RRGGBB" uppercase; otherwise null. */
+export function normalizeHex(value: string): string | null {
+    const hex = value.trim().replace(/^#/, "");
+    if (/^[0-9a-f]{3}$/i.test(hex)) return `#${[...hex].map((c) => c + c).join("")}`.toUpperCase();
+    if (/^[0-9a-f]{6}$/i.test(hex)) return `#${hex}`.toUpperCase();
+    return null;
 }

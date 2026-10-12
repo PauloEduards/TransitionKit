@@ -7,7 +7,7 @@ import type {
     SelectControl,
     ToggleControl,
 } from "@transmotionkit/transitions/meta/defineMeta";
-import { isCompleteHex, sanitizeNumber } from "@transmotionkit/transitions/meta/sanitize";
+import { isCompleteHex, normalizeHex, sanitizeNumber } from "@transmotionkit/transitions/meta/sanitize";
 
 import { cx } from "@/lib/cx";
 
@@ -62,12 +62,17 @@ export function ColorField({ control, value, onChange }: { control: ColorControl
                         spellCheck={false}
                         aria-label={`${control.label} hex value`}
                         onChange={(event) => commitDraft(event.target.value.trim())}
-                        onBlur={() => setDraft(value)}
+                        onBlur={() => {
+                            // Short "#RGB" is accepted once editing ends; anything else reverts.
+                            const normalized = normalizeHex(draft);
+                            if (normalized && normalized !== value) onChange(normalized);
+                            else setDraft(value);
+                        }}
                         className={cx(inputClass, "h-8 w-[5.5rem] uppercase")}
                     />
                     <input
                         type="color"
-                        value={isCompleteHex(value) && value.length === 7 ? value : "#000000"}
+                        value={isCompleteHex(value) ? value : "#000000"}
                         aria-label={`${control.label} picker`}
                         onChange={(event) => onChange(event.target.value.toUpperCase())}
                         className="h-8 w-8 cursor-pointer rounded-control border border-border bg-transparent p-0.5 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-[5px] [&::-webkit-color-swatch]:border-none"
