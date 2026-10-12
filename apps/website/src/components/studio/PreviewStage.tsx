@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CatalogEntry } from "@transmotionkit/transitions/meta/catalog";
 import { createPreviewAdapter } from "@transmotionkit/transitions/runtime/adapters/preview";
 import { useTransitionKit } from "@transmotionkit/transitions/runtime/context";
@@ -17,6 +17,8 @@ type Props = {
     autoplay: boolean;
     /** Changing this number replays the transition right away. */
     replayKey?: number;
+    /** Called each time a run finishes (back to idle). */
+    onCycle?: () => void;
     className?: string;
 };
 
@@ -36,9 +38,15 @@ function useDefinition(entry: CatalogEntry) {
     return loaded?.slug === entry.slug ? loaded.definition : null;
 }
 
-function Driver({ autoplay, replayKey }: { autoplay: boolean; replayKey?: number }) {
+function Driver({ autoplay, replayKey, onCycle }: { autoplay: boolean; replayKey?: number; onCycle?: () => void }) {
     const { state, navigate } = useTransitionKit();
     const play = () => navigate("preview://next");
+    const previous = useRef(state);
+
+    useEffect(() => {
+        if (previous.current === "revealing" && state === "idle") onCycle?.();
+        previous.current = state;
+    }, [state, onCycle]);
 
     usePreviewLoop(play, { active: autoplay, idle: state === "idle" });
 
@@ -49,7 +57,7 @@ function Driver({ autoplay, replayKey }: { autoplay: boolean; replayKey?: number
     return null;
 }
 
-export function PreviewStage({ entry, options, autoplay, replayKey, className }: Props) {
+export function PreviewStage({ entry, options, autoplay, replayKey, onCycle, className }: Props) {
     const definition = useDefinition(entry);
     const [page, setPage] = useState<1 | 2>(1);
     const adapter = useMemo(() => createPreviewAdapter(() => setPage((p) => (p === 1 ? 2 : 1))), []);
@@ -65,7 +73,7 @@ export function PreviewStage({ entry, options, autoplay, replayKey, className }:
 
             {definition && (
                 <TransitionRoot adapter={adapter} transition={definition} options={options} contained>
-                    <Driver autoplay={autoplay} replayKey={replayKey} />
+                    <Driver autoplay={autoplay} replayKey={replayKey} onCycle={onCycle} />
                 </TransitionRoot>
             )}
         </div>
