@@ -54,13 +54,16 @@ const draw = defineTransition<DrawOptions>({
         const thick = coverWidth(width, height);
         const thin = Math.min(width, height) * 0.03;
 
+        // Draw the line first, then swell it — growing both at once covers
+        // the screen before the line is ever visible.
         const cover = gsap
-            .timeline({ paused: true, defaults: { duration: options.duration } })
+            .timeline({ paused: true })
             .fromTo(
                 path,
                 { strokeDasharray: 1, strokeDashoffset: 1, strokeWidth: 0 },
-                { strokeDashoffset: 0, strokeWidth: thick, ease: "power2.out" },
+                { strokeDashoffset: 0, strokeWidth: thin * 2, duration: options.duration * 0.55, ease: "power2.inOut" },
             )
+            .to(path, { strokeWidth: thick, duration: options.duration * 0.45, ease: "power2.in" })
             .addLabel("covered");
 
         const reveal = gsap

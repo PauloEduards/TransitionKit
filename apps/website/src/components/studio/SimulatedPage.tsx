@@ -19,17 +19,17 @@ export function SimulatedPage({ page }: { page: 1 | 2 }) {
             </div>
 
             {page === 1 ? (
-                <div className="flex flex-1 flex-col justify-center gap-[4%] px-[6%]">
+                <div className="flex flex-1 flex-col justify-center gap-[clamp(6px,2cqw,20px)] px-[6%]">
                     <span className="text-[clamp(14px,5.5cqw,64px)] font-semibold leading-none tracking-tight text-text/80">
                         Home
                     </span>
                     <span className={cx(bar, "h-[6px] w-[46%]")} />
                     <span className={cx(bar, "h-[6px] w-[34%]")} />
-                    <span className="mt-[2%] h-[9%] w-[18%] rounded-pill bg-text-subtle/40" />
+                    <span className="mt-[clamp(4px,1.5cqw,14px)] h-[clamp(10px,4.5cqw,44px)] w-[18%] rounded-pill bg-text-subtle/40" />
                 </div>
             ) : (
                 <div className="grid flex-1 grid-cols-[1.1fr_1fr] items-center gap-[6%] px-[6%]">
-                    <div className="flex flex-col gap-[10%]">
+                    <div className="flex flex-col gap-[clamp(6px,2cqw,20px)]">
                         <span className="text-[clamp(14px,5.5cqw,64px)] font-semibold leading-none tracking-tight text-text/80">
                             About
                         </span>

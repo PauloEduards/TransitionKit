@@ -24,7 +24,7 @@ test("stroke keeps a uniform width under non-uniform viewport scaling", () => {
     expect(container.querySelector("path")?.getAttribute("vector-effect")).toBe("non-scaling-stroke");
 });
 
-test("cover thickens the stroke to 30% of the larger viewport side", () => {
+function coverTweens() {
     const { container } = render(
         <div>
             <draw.View options={draw.defaults} width={1280} height={720} />
@@ -35,7 +35,19 @@ test("cover thickens the stroke to 30% of the larger viewport side", () => {
         { root, width: 1280, height: 720, origin: { x: 0, y: 0 } },
         draw.defaults,
     );
-    const tween = cover.getChildren(true, true, false)[0] as gsap.core.Tween;
+    return { cover, tweens: cover.getChildren(true, true, false) as gsap.core.Tween[] };
+}
 
-    expect(tween.vars.strokeWidth).toBeCloseTo(384);
+test("cover draws a thin line first, then thickens to 30% of the larger viewport side", () => {
+    const { tweens } = coverTweens();
+    const first = tweens[0].vars;
+    const last = tweens.at(-1)!.vars;
+
+    expect(first.strokeDashoffset).toBe(0);
+    expect(Number(first.strokeWidth)).toBeLessThanOrEqual(720 * 0.1);
+    expect(last.strokeWidth).toBeCloseTo(384);
+});
+
+test("cover lasts exactly `duration`", () => {
+    expect(coverTweens().cover.duration()).toBeCloseTo(draw.defaults.duration);
 });
