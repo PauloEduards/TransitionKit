@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
 import { defineTransition } from "../runtime/defineTransition";
@@ -9,13 +9,13 @@ import { fragmentFor, VERTEX } from "./glsl";
 import {
     createShaderStage,
     drawingSize,
-    hexToRgb,
     isWebGL2Supported,
+    resolveColors,
     type ShaderStage,
 } from "./stage";
 
 export type ShaderOptions = {
-    /** [first layer, layer that covers the page], as hex. */
+    /** [first layer, layer that covers the page]: any CSS color, var(--brand) included. */
     colors?: [string, string];
     /** "color" covers with colors[1]; "image" covers with the photo once it loads. */
     fill?: "color" | "image";
@@ -56,7 +56,9 @@ function disposeStage(canvas: HTMLCanvasElement): void {
 
 function ShaderCanvas({ width, height }: TransitionViewProps<ShaderOptions>) {
     const ref = useRef<HTMLCanvasElement>(null);
-    const size = drawingSize(width, height, window.devicePixelRatio || 1);
+    // Once per mount: a later device pixel ratio change (zoom, another monitor) would resize,
+    // and so clear, the canvas while it covers the page.
+    const [size] = useState(() => drawingSize(width, height, window.devicePixelRatio || 1));
 
     useEffect(() => {
         const canvas = ref.current;
@@ -106,12 +108,13 @@ export function defineShaderTransition(
             const live = stage;
 
             // Constant for the whole transition: sent once, not per frame.
+            const [colorA, colorB] = resolveColors(options.colors, root);
             live.setUniforms({
                 uRes: [canvas.width, canvas.height],
                 uOrigin: [origin.x / width, origin.y / height],
                 uDirection: direction === "back" ? -1 : 1,
-                uColorA: hexToRgb(options.colors[0]),
-                uColorB: hexToRgb(options.colors[1]),
+                uColorA: colorA,
+                uColorB: colorB,
                 uLag: clamp(options.layerDelay, 0, 0.6),
                 uSoft: clamp(options.softness, 0, 2),
                 uFill: 0,
@@ -123,12 +126,15 @@ export function defineShaderTransition(
             if (options.fill === "image" && options.image) {
                 const image = new Image();
                 image.crossOrigin = "anonymous";
-                image.onload = () => {
+                const upload = () => {
                     if (stages.get(canvas) !== live) return; // disposed meanwhile
                     if (live.setImage(image)) live.setUniforms({ uFill: 1 });
                 };
-                image.onerror = () => {};
                 image.src = options.image;
+                // Decoding off the main thread first keeps a large photo from stalling a frame
+                // when it is uploaded. A failed load or decode keeps the color fill.
+                if (typeof image.decode === "function") image.decode().then(upload, () => {});
+                else image.onload = upload;
             }
 
             // Frames are drawn only here, in GSAP's onUpdate: no animation loop of our own.

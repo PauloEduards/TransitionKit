@@ -41,6 +41,7 @@ out vec4 outColor;
 const float PI = 3.14159265;
 
 // Pseudo-random value in [0, 1) per point. No sin(), so it matches across GPUs.
+// "Hash without Sine" by David Hoskins (https://www.shadertoy.com/view/4djSRW), MIT licence.
 float hash(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * 0.1031);
     q += dot(q, q.yzx + 33.33);
@@ -98,6 +99,12 @@ float edgeShadow(float s, float ds, float q) {
     return clamp(uShadow * band * moving, 0.0, 1.0);
 }
 
+// The effect's shape for one layer. While revealing, the shape's inside is the hole, so flip the sign.
+float layerShape(vec2 uv, float q, float layer) {
+    float s = shape(uv, q, layer);
+    return uPhase < 0.5 ? s : -s;
+}
+
 void main() {
     vec2 uv = vec2(gl_FragCoord.x / uRes.x, 1.0 - gl_FragCoord.y / uRes.y);
 
@@ -107,19 +114,26 @@ void main() {
     float qa = uPhase < 0.5 ? lead : trail;
     float qb = uPhase < 0.5 ? trail : lead;
 
-    // While revealing, the shape's inside is the hole, so flip the sign.
-    float sa = uPhase < 0.5 ? shape(uv, qa, 0.0) : -shape(uv, qa, 0.0);
-    float sb = uPhase < 0.5 ? shape(uv, qb, 1.0) : -shape(uv, qb, 1.0);
-    float dsa = fwidth(sa);
-    float dsb = fwidth(sb);
+    // A layer at either end covers all or nothing (see coverage), so its shape is skipped.
+    // qa and qb depend only on uniforms: every pixel takes the same branch, so fwidth stays defined.
+    float ca = coverage(0.0, 0.0, qa);
+    if (qa > 0.0 && qa < 1.0) {
+        float sa = layerShape(uv, qa, 0.0);
+        ca = coverage(sa, fwidth(sa), qa);
+    }
 
-    float ca = coverage(sa, dsa, qa);
-    float cb = coverage(sb, dsb, qb);
+    float cb = coverage(0.0, 0.0, qb);
+    float shade = 0.0; // the top layer's shadow, which only exists while it moves
+    if (qb > 0.0 && qb < 1.0) {
+        float sb = layerShape(uv, qb, 1.0);
+        float dsb = fwidth(sb);
+        cb = coverage(sb, dsb, qb);
+        if (uShadow > 0.0) shade = edgeShadow(sb, dsb, qb);
+    }
 
     vec3 top = uFill > 0.5 ? texture(uImage, (uv - 0.5) * uImageScale + 0.5).rgb : uColorB;
 
     // Layer A, with the shadow laid over it as translucent black (also where A is absent).
-    float shade = uShadow > 0.0 ? edgeShadow(sb, dsb, qb) : 0.0;
     vec3 below = uColorA * ca * (1.0 - shade);
     float belowAlpha = ca + shade * (1.0 - ca);
 

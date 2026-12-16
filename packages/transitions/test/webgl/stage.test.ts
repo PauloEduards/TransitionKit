@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { createShaderStage, drawingSize, hexToRgb, MAX_PIXELS } from "../../webgl/stage";
-import { installWebGLStub } from "../webglStub";
+import { createShaderStage, drawingSize, hexToRgb, MAX_PIXELS, resolveColors } from "../../webgl/stage";
+import { installCanvas2DStub, installWebGLStub, substituteCssVariables } from "../webglStub";
 
 const FRAG = "fragment source";
 const VERT = "vertex source";
@@ -42,6 +42,26 @@ describe("createShaderStage", () => {
         expect(gl.uniforms.get("uProgress")).toEqual([0.5]);
         expect(gl.uniforms.get("uOrigin")).toEqual([0.25, 0.75]);
         expect(gl.uniforms.get("uColorA")).toEqual([1, 0, 0.5]);
+    });
+
+    test("setUniforms looks up each uniform location once", () => {
+        const gl = installWebGLStub();
+        const getUniformLocation = vi.fn((_program: unknown, name: string) =>
+            name === "uNope" ? null : { name },
+        );
+        gl.getUniformLocation = getUniformLocation;
+        const stage = createShaderStage(canvas(), FRAG, VERT);
+
+        stage.setUniforms({ uProgress: 0.1, uNope: 1 });
+        stage.setUniforms({ uProgress: 0.2, uNope: 2 });
+        stage.setUniforms({ uProgress: 0.3, uTime: 1 });
+
+        expect(getUniformLocation.mock.calls.map(([, name]) => name)).toEqual([
+            "uProgress",
+            "uNope",
+            "uTime",
+        ]);
+        expect(gl.uniforms.get("uProgress")).toEqual([0.3]);
     });
 
     test("setUniforms ignores unknown names", () => {
@@ -174,7 +194,99 @@ describe("drawingSize", () => {
     });
 });
 
-test("hexToRgb reads short and long hex", () => {
-    expect(hexToRgb("#fff")).toEqual([1, 1, 1]);
-    expect(hexToRgb("#22D3EE")).toEqual([0x22 / 255, 0xd3 / 255, 0xee / 255]);
+describe("hexToRgb", () => {
+    test("reads short and long hex", () => {
+        expect(hexToRgb("#fff")).toEqual([1, 1, 1]);
+        expect(hexToRgb("#22D3EE")).toEqual([0x22 / 255, 0xd3 / 255, 0xee / 255]);
+    });
+
+    test("ignores the alpha of 4- and 8-digit hex", () => {
+        expect(hexToRgb("#f008")).toEqual([1, 0, 0]);
+        expect(hexToRgb("#22D3EE80")).toEqual([0x22 / 255, 0xd3 / 255, 0xee / 255]);
+    });
+
+    test.each(["red", "rgb(0 0 0)", "#12345", "#ggg", "var(--brand)", ""])(
+        "returns null for %j",
+        (value) => {
+            expect(hexToRgb(value)).toBeNull();
+        },
+    );
+});
+
+describe("resolveColors", () => {
+    function overlay(style = ""): HTMLElement {
+        const element = document.createElement("div");
+        element.setAttribute("style", style);
+        document.body.append(element);
+        return element;
+    }
+
+    afterEach(() => {
+        document.body.innerHTML = "";
+    });
+
+    test("reads hex directly, without a 2D canvas", () => {
+        const paint = installCanvas2DStub();
+
+        expect(resolveColors(["#ff0000", "#00f"], overlay())).toEqual([
+            [1, 0, 0],
+            [0, 0, 1],
+        ]);
+        expect(paint.created).toBe(0);
+    });
+
+    test("lets the browser read any other CSS color, with one 2D canvas per call", () => {
+        const paint = installCanvas2DStub({
+            red: [255, 0, 0],
+            "rgb(0 128 255)": [0, 128, 255],
+            "oklch(0.7 0.15 200)": [0, 175, 194],
+        });
+
+        expect(
+            resolveColors(["red", "rgb(0 128 255)", "oklch(0.7 0.15 200)"], overlay()),
+        ).toEqual([
+            [1, 0, 0],
+            [0, 128 / 255, 1],
+            [0, 175 / 255, 194 / 255],
+        ]);
+        expect(paint.created).toBe(1);
+    });
+
+    test("resolves var() against the overlay root, then leaves no trace", () => {
+        installCanvas2DStub({ "oklch(0.7 0.15 200)": [0, 175, 194] });
+        substituteCssVariables();
+        const root = overlay("--brand: oklch(0.7 0.15 200); --accent: #00ff00; --alias: var(--accent)");
+
+        expect(resolveColors(["var(--brand)", "var(--alias)"], root)).toEqual([
+            [0, 175 / 255, 194 / 255],
+            [0, 1, 0],
+        ]);
+        expect(root.childElementCount).toBe(0);
+    });
+
+    test("warns once per unreadable color and draws it black", () => {
+        installCanvas2DStub();
+        substituteCssVariables();
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const root = overlay();
+
+        expect(resolveColors(["not-a-color", "var(--missing)"], root)).toEqual([
+            [0, 0, 0],
+            [0, 0, 0],
+        ]);
+        resolveColors(["not-a-color"], root);
+
+        expect(warn).toHaveBeenCalledTimes(2);
+        expect(warn.mock.calls[0][0]).toContain('"not-a-color"');
+        expect(warn.mock.calls[1][0]).toContain('"var(--missing)"');
+    });
+
+    test("warns when there is no 2D canvas to read the color", () => {
+        // The WebGL stub returns null for every other context type.
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+        expect(resolveColors(["rebeccapurple"], overlay())).toEqual([[0, 0, 0]]);
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn.mock.calls[0][0]).toContain('"rebeccapurple"');
+    });
 });

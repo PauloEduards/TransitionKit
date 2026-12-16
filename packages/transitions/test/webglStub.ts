@@ -152,3 +152,67 @@ export function installWebGLStub(overrides: Partial<FakeGL> = {}): FakeGL {
     } as never);
     return gl;
 }
+
+type RGB255 = readonly [number, number, number];
+
+/**
+ * Adds a 2D context, which jsdom lacks, to the canvas stub above; call it after
+ * `installWebGLStub`. `fillStyle` accepts the colors in `table` and any hex value and, as
+ * in a browser, ignores anything else. Returns how many 2D contexts were created.
+ */
+export function installCanvas2DStub(table: Record<string, RGB255> = {}): { created: number } {
+    const counter = { created: 0 };
+    const getContext = vi.mocked(HTMLCanvasElement.prototype.getContext);
+    const webgl = getContext.getMockImplementation();
+    getContext.mockImplementation(function (this: HTMLCanvasElement, type: string) {
+        if (type !== "2d") return webgl?.call(this, type as "webgl2") ?? null;
+        counter.created++;
+        return fake2D(table);
+    } as never);
+    return counter;
+}
+
+function hexChannels(hex: string): RGB255 | null {
+    if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) return null;
+    const digits = hex.length === 4 ? hex.replace(/[0-9a-f]/gi, "$&$&").slice(1) : hex.slice(1);
+    const value = parseInt(digits, 16);
+    return [value >> 16, (value >> 8) & 255, value & 255];
+}
+
+function fake2D(table: Record<string, RGB255>) {
+    let style = "#000000";
+    let pixel = [0, 0, 0, 0];
+    const parse = (value: string) => table[value] ?? hexChannels(value);
+    return {
+        get fillStyle() {
+            return style;
+        },
+        set fillStyle(value: string) {
+            if (parse(value)) style = value;
+        },
+        clearRect: () => {
+            pixel = [0, 0, 0, 0];
+        },
+        fillRect: () => {
+            pixel = [...parse(style)!, 255];
+        },
+        getImageData: () => ({ data: Uint8ClampedArray.from(pixel) }),
+    };
+}
+
+/**
+ * jsdom keeps `var()` as written in a custom property's computed value; a browser substitutes
+ * it. This makes `getComputedStyle` substitute plain `var(--name)` references like a browser.
+ */
+export function substituteCssVariables(): void {
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation((element) => {
+        const style = real(element);
+        const read = (name: string): string =>
+            style
+                .getPropertyValue(name)
+                .trim()
+                .replace(/var\((--[\w-]+)\)/g, (_, variable: string) => read(variable));
+        return { getPropertyValue: read } as CSSStyleDeclaration;
+    });
+}

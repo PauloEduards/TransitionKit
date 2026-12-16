@@ -12,7 +12,12 @@ import { defineShaderTransition, type ShaderOptions } from "../../webgl/shaderTr
 import { isWebGL2Supported } from "../../webgl/stage";
 import { createFakeAdapter } from "../fixtures";
 import { reducedMotion } from "../setup";
-import { installWebGLStub, type FakeGL } from "../webglStub";
+import {
+    installCanvas2DStub,
+    installWebGLStub,
+    substituteCssVariables,
+    type FakeGL,
+} from "../webglStub";
 
 const SHAPE = "float shape(vec2 uv, float q, float layer) { return q - 0.5; }";
 
@@ -72,28 +77,51 @@ function mount({
     return { ...utils, root, timelines, ctx };
 }
 
-/** Captures every `new Image()` so tests can fire its load/error handlers. */
-function stubImage(size = { width: 1600, height: 900 }) {
-    const images: Array<{
-        crossOrigin: string | null;
-        src: string;
-        naturalWidth: number;
-        naturalHeight: number;
-        onload: (() => void) | null;
-        onerror: (() => void) | null;
-    }> = [];
-    class FakeImage {
+type FakeImage = {
+    crossOrigin: string | null;
+    src: string;
+    naturalWidth: number;
+    naturalHeight: number;
+    onload: (() => void) | null;
+    onerror: (() => void) | null;
+    /** Present with `decode: true`. Settle it with `finishDecode`. */
+    decode?: () => Promise<void>;
+    finishDecode: (ok: boolean) => Promise<void>;
+};
+
+/**
+ * Captures every `new Image()` so tests can fire its load/error handlers. With `decode`,
+ * images have `decode()` (as in browsers), whose promise each test settles by hand.
+ */
+function stubImage({ width = 1600, height = 900, decode = false } = {}) {
+    const images: FakeImage[] = [];
+    class StubImage {
         crossOrigin: string | null = null;
         src = "";
-        naturalWidth = size.width;
-        naturalHeight = size.height;
+        naturalWidth = width;
+        naturalHeight = height;
         onload: (() => void) | null = null;
         onerror: (() => void) | null = null;
+        decode?: () => Promise<void>;
+        finishDecode: (ok: boolean) => Promise<void> = async () => {};
         constructor() {
+            if (decode) {
+                let settle!: (ok: boolean) => void;
+                const decoded = new Promise<void>((resolve, reject) => {
+                    settle = (ok) => (ok ? resolve() : reject(new DOMException("bad", "EncodingError")));
+                });
+                this.decode = vi.fn(() => decoded);
+                // Settles, then lets the handlers chained on the promise run.
+                this.finishDecode = async (ok) => {
+                    settle(ok);
+                    await decoded.catch(() => {});
+                    await flushMicrotasks();
+                };
+            }
             images.push(this);
         }
     }
-    vi.stubGlobal("Image", FakeImage);
+    vi.stubGlobal("Image", StubImage);
     return images;
 }
 
@@ -350,6 +378,76 @@ test("color fill never creates an Image", () => {
     expect(images).toHaveLength(0);
 });
 
+test("photo fill: uploads only once the photo is decoded, not on load", async () => {
+    const images = stubImage({ decode: true });
+    mount({ options: { fill: "image", image: "/photo.jpg" } });
+    const texImage2D = vi.fn();
+    gl.texImage2D = texImage2D;
+
+    expect(images[0].decode).toHaveBeenCalledTimes(1);
+    images[0].onload?.();
+    expect(texImage2D).not.toHaveBeenCalled();
+
+    await images[0].finishDecode(true);
+
+    expect(texImage2D).toHaveBeenCalledTimes(1);
+    expect(gl.uniforms.get("uFill")).toEqual([1]);
+});
+
+test("photo that fails to decode keeps color fill", async () => {
+    const images = stubImage({ decode: true });
+    const { timelines } = mount({ options: { fill: "image", image: "/broken.jpg" } });
+
+    await images[0].finishDecode(false);
+    timelines.cover.progress(1);
+
+    expect(gl.uniforms.get("uFill")).toEqual([0]);
+});
+
+test("photo decoded after unmount is ignored", async () => {
+    const images = stubImage({ decode: true });
+    const { unmount } = mount({ options: { fill: "image", image: "/slow.jpg" } });
+    const texImage2D = vi.fn();
+    gl.texImage2D = texImage2D;
+
+    unmount();
+    await flushMicrotasks();
+    await images[0].finishDecode(true);
+
+    expect(texImage2D).not.toHaveBeenCalled();
+    expect(gl.uniforms.get("uFill")).toEqual([0]);
+});
+
+test("colors may be any CSS color, var() included", () => {
+    installCanvas2DStub({ "rgb(0 128 255)": [0, 128, 255] });
+    substituteCssVariables();
+    const resolved = { ...fixture.defaults, colors: ["rgb(0 128 255)", "var(--brand)"] as [string, string] };
+    const { container } = render(
+        <div style={{ ["--brand" as string]: "#00ff00" }}>
+            <fixture.View options={resolved} width={WIDTH} height={HEIGHT} />
+        </div>,
+    );
+    const root = container.firstElementChild as HTMLElement;
+
+    fixture.build({ root, width: WIDTH, height: HEIGHT, origin: { x: 0, y: 0 }, direction: "forward" }, resolved);
+
+    expect(gl.uniforms.get("uColorA")).toEqual([0, 128 / 255, 1]);
+    expect(gl.uniforms.get("uColorB")).toEqual([0, 1, 0]);
+});
+
+test("the canvas keeps its drawing size when the device pixel ratio changes", () => {
+    vi.stubGlobal("devicePixelRatio", 1);
+    const options = fixture.defaults;
+    const { container, rerender } = render(<fixture.View options={options} width={WIDTH} height={HEIGHT} />);
+    const canvas = container.querySelector("canvas") as HTMLCanvasElement;
+
+    vi.stubGlobal("devicePixelRatio", 2);
+    rerender(<fixture.View options={{ ...options }} width={WIDTH} height={HEIGHT} />);
+
+    expect(canvas.width).toBe(WIDTH);
+    expect(canvas.height).toBe(HEIGHT);
+});
+
 test("coverColor returns colors[1]", () => {
     expect(fixture.coverColor?.({ ...fixture.defaults, colors: ["#111111", "#222222"] })).toBe(
         "#222222",
@@ -390,6 +488,22 @@ test("fragmentFor embeds the shape and a main", () => {
         expect(source).toContain(fn);
     }
     expect(VERTEX.startsWith("#version 300 es")).toBe(true);
+});
+
+test("the composition evaluates a layer's shape only while that layer moves", () => {
+    const composition = fragmentFor(SHAPE).split(SHAPE)[1];
+
+    // One call site, reached only from inside the moving-layer branches.
+    expect(composition.match(/\bshape\(/g)).toHaveLength(1);
+    expect(composition).toMatch(/if \(qa > 0\.0 && qa < 1\.0\) \{\s*float sa = layerShape\(uv, qa, 0\.0\);/);
+    expect(composition).toMatch(/if \(qb > 0\.0 && qb < 1\.0\) \{\s*float sb = layerShape\(uv, qb, 1\.0\);/);
+});
+
+test("the hash credits its author and licence", () => {
+    const source = fragmentFor(SHAPE);
+
+    expect(source).toContain("David Hoskins");
+    expect(source).toContain("MIT");
 });
 
 test("reduced motion: TransitionRoot fades with colors[1]", async () => {

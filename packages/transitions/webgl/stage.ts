@@ -83,11 +83,18 @@ export function createShaderStage(
     gl.useProgram(program);
 
     let disposed = false;
+    // Looked up once per name: setUniforms runs on every frame.
+    const locations = new Map<string, WebGLUniformLocation | null>();
+
+    function locate(name: string): WebGLUniformLocation | null {
+        if (!locations.has(name)) locations.set(name, gl!.getUniformLocation(program, name));
+        return locations.get(name)!;
+    }
 
     function setUniforms(values: Record<string, Uniform>): void {
         if (disposed) return;
         for (const [name, value] of Object.entries(values)) {
-            const location = gl!.getUniformLocation(program, name);
+            const location = locate(name);
             if (!location) continue;
             if (typeof value === "number") gl!.uniform1f(location, value);
             else if (value.length === 2) gl!.uniform2f(location, ...value);
@@ -176,10 +183,73 @@ export function isWebGL2Supported(): boolean {
     return webgl2Supported;
 }
 
-/** `#rgb` or `#rrggbb` to channels in 0..1. */
-export function hexToRgb(hex: string): [number, number, number] {
-    let digits = hex.replace("#", "");
-    if (digits.length === 3) digits = digits.replace(/./g, "$&$&");
+export type RGB = [number, number, number];
+
+/** `#rgb`, `#rrggbb`, or either with an alpha digit pair (ignored), to channels in 0..1. Else null. */
+export function hexToRgb(hex: string): RGB | null {
+    const match = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(hex.trim());
+    if (!match) return null;
+    let digits = match[1];
+    digits = digits.length <= 4 ? digits.slice(0, 3).replace(/./g, "$&$&") : digits.slice(0, 6);
     const value = parseInt(digits, 16);
     return [(value >> 16) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
+}
+
+const warnedColors = new Set<string>();
+
+/**
+ * Any CSS color to channels in 0..1, for the shader: hex, names, rgb(), hsl(), oklch(),
+ * var(--brand)... `root` must be in the document: var() is resolved where the overlay is.
+ * A color that cannot be read warns once and draws black.
+ */
+export function resolveColors(colors: readonly string[], root: Element): RGB[] {
+    let paint: CanvasRenderingContext2D | null | undefined; // created only if some color needs it
+    return colors.map((color) => {
+        const value = color.includes("var(") ? substituteVariables(color, root) : color;
+        let rgb = hexToRgb(value);
+        if (!rgb && value) {
+            paint ??= createPaint(root.ownerDocument);
+            rgb = paint && paintColor(value, paint);
+        }
+        if (rgb) return rgb;
+        if (!warnedColors.has(color)) {
+            warnedColors.add(color);
+            console.warn(`[TransMotionKit] Cannot read the color "${color}"; drawing black instead.`);
+        }
+        return [0, 0, 0];
+    });
+}
+
+/** The browser substitutes var() in a custom property's computed value; empty if undefined. */
+function substituteVariables(color: string, root: Element): string {
+    const probe = root.ownerDocument.createElement("span");
+    probe.style.setProperty("--tmk-color", color);
+    root.append(probe);
+    const value = getComputedStyle(probe).getPropertyValue("--tmk-color").trim();
+    probe.remove();
+    return value;
+}
+
+function createPaint(document: Document): CanvasRenderingContext2D | null {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    return canvas.getContext("2d", { willReadFrequently: true });
+}
+
+/** Lets the browser parse a color by painting one pixel with it. Null if it cannot. */
+function paintColor(color: string, paint: CanvasRenderingContext2D): RGB | null {
+    // fillStyle silently keeps its old value for a color it cannot parse:
+    // starting from two different values tells the cases apart.
+    paint.fillStyle = "#000";
+    paint.fillStyle = color;
+    const parsed = paint.fillStyle;
+    paint.fillStyle = "#fff";
+    paint.fillStyle = color;
+    if (paint.fillStyle !== parsed) return null;
+
+    paint.clearRect(0, 0, 1, 1);
+    paint.fillRect(0, 0, 1, 1);
+    const [r, g, b] = paint.getImageData(0, 0, 1, 1).data;
+    return [r / 255, g / 255, b / 255];
 }
