@@ -25,7 +25,7 @@ const pixels = defineShaderTransition({
 const float ROWS = 22.0;
 const float WAVE = 0.55;
 const float JITTER = 0.05;
-const float ROUND = 0.5;
+const float ROUND = 0.6;
 
 // How much of one cell is covered: > 0 inside its square, in cell units.
 float cellSquare(vec2 grid, vec2 cell, vec2 shift, vec2 origin, float far, float q, float layer) {
@@ -41,7 +41,7 @@ float cellSquare(vec2 grid, vec2 cell, vec2 shift, vec2 origin, float far, float
     // Rounded square: round while small, square and a bit larger than the cell when full,
     // so full neighbours overlap by more than the antialiasing width (no seams).
     float extent = grow * 0.58;
-    float radius = extent * ROUND * (1.0 - grow);
+    float radius = extent * ROUND * (1.0 - grow * grow);
     vec2 corner = abs(grid - cell - 0.5) - (extent - radius);
     float box = length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - radius;
     // The small offset keeps even the cell's center pixel out at q = 0.
@@ -66,8 +66,9 @@ float shape(vec2 uv, float q, float layer) {
     inside = max(inside, cellSquare(grid, cell + vec2(side.x, 0.0), shift, origin, far, q, layer));
     inside = max(inside, cellSquare(grid, cell + vec2(0.0, side.y), shift, origin, far, q, layer));
     inside = max(inside, cellSquare(grid, cell + side, shift, origin, far, q, layer));
-    // Cell units to uv units, times 4: crisp squares, so Softness only blurs them a little.
-    return inside * 4.0 / ROWS;
+    // Cell units to uv units, times 8: crisp squares that Softness only blurs a little,
+    // so even at Softness 2 full neighbours overlap by more than the blur (no grid shows).
+    return inside * 8.0 / ROWS;
 }
 `,
 });
