@@ -267,13 +267,24 @@ test("an unsupported transition plays the fade panel instead of its View", async
     expect(adapter.navigated).toEqual(["/about"]);
 });
 
-test("an unsupported transition fades even with reducedMotion 'none'", async () => {
+test("reducedMotion 'none' navigates instantly even when the transition is unsupported", async () => {
     reducedMotion.matches = true;
+    const { adapter, states } = setup({ transition: unsupportedTransition, reducedMotion: "none" });
+
+    await userEvent.click(screen.getByText("go"));
+
+    expect(adapter.navigated).toEqual(["/about"]);
+    expect(overlay()).toBeNull();
+    expect(states).toEqual([]);
+});
+
+test("an unsupported transition still fades with reducedMotion 'none' without the OS preference", async () => {
     setup({ transition: unsupportedTransition, reducedMotion: "none" });
 
     await userEvent.click(screen.getByText("go"));
 
     expect(document.querySelector("[data-tmk-fade]")).not.toBeNull();
+    expect(screen.queryByTestId("panel")).toBeNull();
 });
 
 test("fade uses coverColor when the transition defines it", async () => {
