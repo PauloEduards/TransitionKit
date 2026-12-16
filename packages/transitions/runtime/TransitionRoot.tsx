@@ -92,7 +92,7 @@ export function TransitionRoot({
             mode: OverlayMode,
             definition: AnyTransition,
             overrides: object | undefined,
-            origin: { x: number; y: number },
+            origin: { x: number; y: number } | null,
         ) => {
             const id = ++activeId.current;
             const base = definition === latest.current.transition ? latest.current.options : undefined;
@@ -126,7 +126,7 @@ export function TransitionRoot({
                 reduce ? "fade" : "full",
                 definition ?? latest.current.transition,
                 overrides,
-                origin ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 },
+                origin ?? null,
             );
         },
         [start],
@@ -196,8 +196,7 @@ export function TransitionRoot({
             }
 
             if (latest.current.animateOnBack && !prefersReducedMotion()) {
-                const center = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-                start(latest.current.adapter.currentHref(), "back", latest.current.transition, undefined, center);
+                start(latest.current.adapter.currentHref(), "back", latest.current.transition, undefined, null);
             }
         };
 

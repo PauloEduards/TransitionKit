@@ -13,8 +13,10 @@ export type TransitionContext = {
     /** Viewport (or stage) size, read once before animating. */
     width: number;
     height: number;
-    /** Click position that started the transition. */
+    /** Click position relative to the overlay's top-left corner; its center without a click. */
     origin: { x: number; y: number };
+    /** "back" when revealing after browser back/forward. */
+    direction: "forward" | "back";
 };
 
 export type TransitionViewProps<TOptions extends object> = {

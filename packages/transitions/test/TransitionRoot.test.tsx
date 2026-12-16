@@ -3,14 +3,15 @@ import userEvent from "@testing-library/user-event";
 
 import { useTransitionKit, type TransitionState } from "../runtime/context";
 import { TransitionRoot } from "../runtime/TransitionRoot";
+import type { AnyTransition, TransitionContext } from "../runtime/types";
 import { createFakeAdapter, instantTransition, throwingTransition, type FakeAdapter } from "./fixtures";
 import { reducedMotion } from "./setup";
 
-function Trigger({ href = "/about" }: { href?: string }) {
+function Trigger({ href = "/about", origin }: { href?: string; origin?: { x: number; y: number } }) {
     const { navigate } = useTransitionKit();
 
     return (
-        <button type="button" onClick={() => navigate(href)}>
+        <button type="button" onClick={() => navigate(href, undefined, undefined, origin)}>
             go
         </button>
     );
@@ -189,6 +190,64 @@ test("animateOnBack: popstate mounts overlay already covered and only plays reve
     expect(adapter.navigated).toEqual([]);
     expect(states).not.toContain("covering");
     expect(states).toEqual(["navigating", "revealing", "idle"]);
+});
+
+/** `instantTransition` that keeps every context handed to `build`. */
+function recordingTransition() {
+    const contexts: TransitionContext[] = [];
+    const definition: AnyTransition = {
+        ...instantTransition,
+        build: (ctx, options) => {
+            contexts.push(ctx);
+            return instantTransition.build(ctx, options as never);
+        },
+    };
+
+    return { contexts, definition };
+}
+
+test("build receives direction 'forward' and the click origin for a normal navigation", async () => {
+    const { contexts, definition } = recordingTransition();
+    render(
+        <TransitionRoot adapter={createFakeAdapter()} transition={definition}>
+            <Trigger origin={{ x: 10, y: 20 }} />
+        </TransitionRoot>,
+    );
+
+    await userEvent.click(screen.getByText("go"));
+
+    expect(contexts[0].direction).toBe("forward");
+    expect(contexts[0].origin).toEqual({ x: 10, y: 20 });
+});
+
+test("contained: build receives the click origin relative to the overlay", async () => {
+    const rect = vi
+        .spyOn(Element.prototype, "getBoundingClientRect")
+        .mockReturnValue(new DOMRect(100, 40, 400, 200));
+    const { contexts, definition } = recordingTransition();
+    render(
+        <TransitionRoot adapter={createFakeAdapter()} transition={definition} contained>
+            <Trigger origin={{ x: 150, y: 90 }} />
+        </TransitionRoot>,
+    );
+
+    await userEvent.click(screen.getByText("go"));
+
+    expect(contexts[0].origin).toEqual({ x: 50, y: 50 });
+    rect.mockRestore();
+});
+
+test("build receives direction 'back' and the center origin on animated popstate", async () => {
+    const { contexts, definition } = recordingTransition();
+    setup({ transition: definition, animateOnBack: true });
+
+    act(() => {
+        window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await waitFor(() => expect(contexts).toHaveLength(1));
+
+    expect(contexts[0].direction).toBe("back");
+    expect(contexts[0].origin).toEqual({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
 });
 
 test("useTransitionKit throws outside a root", () => {

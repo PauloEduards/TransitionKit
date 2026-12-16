@@ -46,7 +46,7 @@ function mount(definition: AnyTransition) {
     let timelines!: TransitionTimelines;
     const ctx = gsap.context(() => {
         timelines = definition.build(
-            { root, width: WIDTH, height: HEIGHT, origin: { x: WIDTH / 2, y: HEIGHT / 2 } },
+            { root, width: WIDTH, height: HEIGHT, origin: { x: WIDTH / 2, y: HEIGHT / 2 }, direction: "forward" },
             definition.defaults,
         );
     }, root);

@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
+import { overlayOrigin } from "./overlayOrigin";
 import { timelineTargets } from "./timelineTargets";
 import type { AnyTransition, TransitionTimelines } from "./types";
 
@@ -16,7 +17,8 @@ export type OverlayRequest = {
     href: string;
     definition: AnyTransition;
     options: Record<string, unknown>;
-    origin: { x: number; y: number };
+    /** Click position in viewport coordinates, or null without a click. */
+    origin: { x: number; y: number } | null;
     mode: OverlayMode;
 };
 
@@ -94,14 +96,16 @@ export function TransitionOverlay({ request, contained, onCovered, onDone, onErr
             if (!size || !root) return;
 
             let cancelled = false;
-            const { definition, options, origin, mode } = request;
+            const { definition, options, mode } = request;
+            const origin = overlayOrigin(request.origin, root.getBoundingClientRect(), size.width, size.height);
+            const direction = mode === "back" ? "back" : "forward";
 
             let timelines: TransitionTimelines;
             try {
                 timelines =
                     mode === "fade"
                         ? buildFade(root.firstElementChild as Element)
-                        : definition.build({ root, ...size, origin }, options as never);
+                        : definition.build({ root, ...size, origin, direction }, options as never);
             } catch (error) {
                 onError(error);
                 return;

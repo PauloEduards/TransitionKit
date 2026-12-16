@@ -37,7 +37,7 @@ test("the rotated stage is wide enough to cover the viewport diagonal", () => {
 test("cover sweeps bands with xPercent and reveal clips the stage", () => {
     const root = renderView();
     const { cover, reveal } = diagonalWipe.build(
-        { root, width: 1280, height: 720, origin: { x: 0, y: 0 } },
+        { root, width: 1280, height: 720, origin: { x: 0, y: 0 }, direction: "forward" },
         diagonalWipe.defaults,
     );
     const coverVars = (cover.getChildren(true, true, false) as gsap.core.Tween[]).map((t) => t.vars);

@@ -167,6 +167,7 @@ describe("emitRegistry", () => {
         expect(paths.some((p) => p.includes("preview"))).toBe(false);
         expect(paths).toContain("components/transmotionkit/runtime/adapters/next.ts");
         expect(paths).toContain("components/transmotionkit/runtime/timelineTargets.ts");
+        expect(paths).toContain("components/transmotionkit/runtime/overlayOrigin.ts");
     });
 
     test("JS items use .js/.jsx targets and contain no TypeScript syntax", async () => {

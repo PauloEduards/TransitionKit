@@ -10,7 +10,7 @@ function setup(overrides: Partial<CircleOptions> = {}, width = 1280, height = 72
         </div>,
     );
     const root = container.firstElementChild as HTMLElement;
-    const timelines = circle.build({ root, width, height, origin: { x: 0, y: 0 } }, options);
+    const timelines = circle.build({ root, width, height, origin: { x: 0, y: 0 }, direction: "forward" }, options);
     const tweens = (tl: gsap.core.Timeline) => tl.getChildren(true, true, false) as gsap.core.Tween[];
 
     return { root, timelines, cover: tweens(timelines.cover), reveal: tweens(timelines.reveal) };

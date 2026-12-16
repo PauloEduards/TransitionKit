@@ -10,7 +10,7 @@ function setup(overrides: Partial<SquareFillOptions> = {}, width = 1280, height 
         </div>,
     );
     const root = container.firstElementChild as HTMLElement;
-    const timelines = squareFill.build({ root, width, height, origin: { x: 0, y: 0 } }, options);
+    const timelines = squareFill.build({ root, width, height, origin: { x: 0, y: 0 }, direction: "forward" }, options);
     const firstVars = (tl: gsap.core.Timeline) =>
         (tl.getChildren(true, true, false)[0] as gsap.core.Tween).vars;
 

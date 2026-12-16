@@ -17,6 +17,7 @@ const RUNTIME_FILES = [
     "types.ts",
     "defineTransition.ts",
     "timelineTargets.ts",
+    "overlayOrigin.ts",
     "shouldHandleClick.ts",
     "context.ts",
     "TransitionOverlay.tsx",

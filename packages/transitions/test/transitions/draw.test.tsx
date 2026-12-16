@@ -35,7 +35,7 @@ function coverTweens() {
     );
     const root = container.firstElementChild as HTMLElement;
     const { cover } = draw.build(
-        { root, width: 1280, height: 720, origin: { x: 0, y: 0 } },
+        { root, width: 1280, height: 720, origin: { x: 0, y: 0 }, direction: "forward" },
         draw.defaults,
     );
     return { cover, tweens: cover.getChildren(true, true, false) as gsap.core.Tween[] };
