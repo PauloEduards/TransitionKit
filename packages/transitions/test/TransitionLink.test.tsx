@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { AnchorHTMLAttributes } from "react";
 
+import { TransitionKitContext } from "../runtime/context";
 import { TransitionLink } from "../runtime/TransitionLink";
 import { TransitionRoot } from "../runtime/TransitionRoot";
 import { createFakeAdapter, instantTransition, otherTransition } from "./fixtures";
@@ -90,6 +92,33 @@ test("same-route link navigates natively without the overlay", () => {
 
     expect(notPrevented).toBe(true);
     expect(overlay()).toBeNull();
+});
+
+function renderWithNavigateSpy() {
+    const navigate = vi.fn();
+    render(
+        <TransitionKitContext.Provider value={{ state: "idle", navigate, adapter: createFakeAdapter() }}>
+            <TransitionLink href="/about">About</TransitionLink>
+        </TransitionKitContext.Provider>,
+    );
+    return navigate;
+}
+
+test("pointer click passes the click position as the origin", () => {
+    const navigate = renderWithNavigateSpy();
+
+    fireEvent.click(screen.getByText("About"), { detail: 1, clientX: 30, clientY: 40 });
+
+    expect(navigate).toHaveBeenCalledWith("/about", undefined, undefined, { x: 30, y: 40 });
+});
+
+test("keyboard activation passes no origin, so the transition starts at the center", async () => {
+    const navigate = renderWithNavigateSpy();
+
+    screen.getByText("About").focus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(navigate).toHaveBeenCalledWith("/about", undefined, undefined, undefined);
 });
 
 afterEach(() => {

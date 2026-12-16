@@ -35,7 +35,9 @@ export function TransitionLink<TOptions extends object = Record<string, unknown>
         if (!shouldHandleClick(event, event.currentTarget, window.location.href)) return;
 
         event.preventDefault();
-        navigate(href, transition, options, { x: event.clientX, y: event.clientY });
+        // Keyboard activation fires a click with detail 0 and (0,0): there is no origin.
+        const origin = event.detail > 0 ? { x: event.clientX, y: event.clientY } : undefined;
+        navigate(href, transition, options, origin);
     };
 
     return (
