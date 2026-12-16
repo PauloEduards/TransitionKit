@@ -1,9 +1,12 @@
 import { expect, test } from "vitest";
 import type { CatalogEntry } from "@transmotionkit/transitions/meta/catalog";
 
+import { previewDefaults } from "@/lib/catalog";
 import { buildUsageSnippet } from "./usageSnippet";
 
-const entry: Pick<CatalogEntry, "pascalName" | "slug" | "defaults"> = {
+type SnippetEntry = Pick<CatalogEntry, "pascalName" | "slug" | "defaults" | "previewOptions">;
+
+const entry: SnippetEntry = {
     slug: "multi-line",
     pascalName: "MultiLine",
     defaults: {
@@ -12,6 +15,14 @@ const entry: Pick<CatalogEntry, "pascalName" | "slug" | "defaults"> = {
         axis: "x",
         returnTrip: false,
     },
+    previewOptions: {},
+};
+
+const shaderEntry: SnippetEntry = {
+    slug: "ink",
+    pascalName: "Ink",
+    defaults: { fill: "color", image: "" },
+    previewOptions: { image: "/media/tk-cover.jpg" },
 };
 
 test("imports TransitionLink and the transition from the installed paths", () => {
@@ -47,4 +58,19 @@ test("snippet serializes changed array colors", () => {
 
 test("string options are quoted", () => {
     expect(buildUsageSnippet(entry, { ...entry.defaults, axis: "y" })).toContain('axis: "y"');
+});
+
+test("site preview photo is not shown as a changed option", () => {
+    const snippet = buildUsageSnippet(shaderEntry, previewDefaults(shaderEntry));
+
+    expect(snippet).not.toContain("options=");
+    expect(snippet).not.toContain("/media/tk-cover.jpg");
+});
+
+test("photo fill shows a placeholder image, never the site path", () => {
+    const snippet = buildUsageSnippet(shaderEntry, { ...previewDefaults(shaderEntry), fill: "image" });
+
+    expect(snippet).toContain('fill: "image",');
+    expect(snippet).toContain('image: "/your-image.jpg", // same origin, or served with CORS');
+    expect(snippet).not.toContain("/media/tk-cover.jpg");
 });

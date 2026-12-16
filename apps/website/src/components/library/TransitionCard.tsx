@@ -5,7 +5,7 @@ import type { CatalogEntry } from "@transmotionkit/transitions/meta/catalog";
 import { TransitionLink } from "@transmotionkit/transitions/runtime/TransitionLink";
 
 import { PreviewStage } from "@/components/studio/PreviewStage";
-import { categoryLabel } from "@/lib/catalog";
+import { categoryLabel, previewDefaults } from "@/lib/catalog";
 import { usePlayback } from "@/components/studio/playback";
 import { EngineTag } from "./EngineTag";
 import { usePreviewBudget } from "./usePreviewBudget";
@@ -26,7 +26,7 @@ export function TransitionCard({ entry }: { entry: CatalogEntry }) {
             >
                 <PreviewStage
                     entry={entry}
-                    options={entry.defaults}
+                    options={previewDefaults(entry)}
                     autoplay={animate}
                     className="transition-colors duration-(--duration-base) group-hover:border-text-subtle"
                 />

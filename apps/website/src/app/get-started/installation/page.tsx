@@ -17,6 +17,7 @@ const sections = [
     { id: "links", title: "Use links" },
     { id: "options", title: "Provider options" },
     { id: "performance", title: "Performance" },
+    { id: "webgl", title: "WebGL transitions" },
     { id: "manual", title: "Manual installation" },
 ];
 
@@ -151,6 +152,17 @@ export default function InstallationPage() {
                     <p>
                         Raising options like <code>quantity</code> or lowering <code>squareSize</code> adds elements and
                         costs more on low-end phones. That trade-off is yours to make.
+                    </p>
+                </DocSection>
+
+                <DocSection id="webgl" title="WebGL transitions">
+                    <p>
+                        Transitions tagged WebGL are drawn by a shader and need WebGL2. Without it they fall back to a
+                        fade, so navigation still works.
+                    </p>
+                    <p>
+                        With <code>fill: &quot;image&quot;</code>, serve the photo from the same origin as your site or
+                        with CORS headers. If it cannot load, the transition plays in its colors instead.
                     </p>
                 </DocSection>
 

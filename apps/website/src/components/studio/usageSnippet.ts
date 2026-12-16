@@ -1,6 +1,11 @@
 import type { CatalogEntry } from "@transmotionkit/transitions/meta/catalog";
 
+import { previewDefaults } from "@/lib/catalog";
+
 const INSTALL_ROOT = "@/components/transmotionkit";
+
+/** Stands in for the site's own photo, which does not exist in the user's project. */
+const PHOTO_LINE = `        image: "/your-image.jpg", // same origin, or served with CORS`;
 
 const camelCase = (pascal: string) => pascal.charAt(0).toLowerCase() + pascal.slice(1);
 
@@ -13,15 +18,19 @@ function formatValue(value: unknown): string {
 
 /** Usage example reflecting only the options the user changed. */
 export function buildUsageSnippet(
-    entry: Pick<CatalogEntry, "pascalName" | "slug" | "defaults">,
+    entry: Pick<CatalogEntry, "pascalName" | "slug" | "defaults" | "previewOptions">,
     options: Record<string, unknown>,
 ): string {
     const name = camelCase(entry.pascalName);
-    const changed = Object.keys(entry.defaults).filter((key) => !isEqual(options[key], entry.defaults[key]));
+    const defaults = previewDefaults(entry);
+    const lines = Object.keys(defaults).flatMap((key) => {
+        // A photo fill needs a photo, whether or not the preview's one was changed.
+        if (key === "image" && options.fill === "image") return [PHOTO_LINE];
+        if (isEqual(options[key], defaults[key])) return [];
+        return [`        ${key}: ${formatValue(options[key])},`];
+    });
 
-    const optionsProp = changed.length
-        ? ` options={{\n${changed.map((key) => `        ${key}: ${formatValue(options[key])},`).join("\n")}\n    }}`
-        : "";
+    const optionsProp = lines.length ? ` options={{\n${lines.join("\n")}\n    }}` : "";
 
     return [
         `import { TransitionLink } from "${INSTALL_ROOT}/runtime/TransitionLink";`,
