@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { EngineTag } from "@/components/library/EngineTag";
 import { LibrarySidebar } from "@/components/library/LibrarySidebar";
 import { RelatedTransitions } from "@/components/library/RelatedTransitions";
 import { Button } from "@/components/ui/Button";
@@ -43,7 +44,10 @@ export default async function TransitionPage({ params }: Props) {
             <main className="min-w-0 space-y-12 outline-none">
                 <header className="space-y-3">
                     <div className="flex items-center justify-between gap-4">
-                        <p className="text-sm text-text-subtle">{categoryLabel(entry.category)}</p>
+                        <div className="flex items-center gap-2">
+                            <p className="text-sm text-text-subtle">{categoryLabel(entry.category)}</p>
+                            <EngineTag engine={entry.engine} focusable />
+                        </div>
                         <Button href="/transitions" variant="ghost" size="sm" className="lg:hidden">
                             All transitions
                         </Button>
