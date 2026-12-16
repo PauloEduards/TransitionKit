@@ -60,6 +60,56 @@ describe("createShaderStage", () => {
         expect(gl.uniforms.get("uImageScale")).toEqual(scale);
     });
 
+    test("setImage returns true after a successful upload", () => {
+        installWebGLStub();
+        expect(createShaderStage(canvas(), FRAG, VERT).setImage(photo(400, 400))).toBe(true);
+    });
+
+    test("setImage refuses a photo larger than MAX_TEXTURE_SIZE", () => {
+        const gl = installWebGLStub({ maxTextureSize: 2048 });
+        const texImage2D = vi.fn();
+        gl.texImage2D = texImage2D;
+        const stage = createShaderStage(canvas(), FRAG, VERT);
+        expect(stage.setImage(photo(4096, 1024))).toBe(false);
+        expect(texImage2D).not.toHaveBeenCalled();
+        expect(gl.uniforms.has("uImageScale")).toBe(false);
+    });
+
+    test("setImage returns false when the upload throws", () => {
+        const gl = installWebGLStub({
+            texImage2D: () => {
+                throw new DOMException("tainted", "SecurityError");
+            },
+        });
+        const stage = createShaderStage(canvas(), FRAG, VERT);
+        expect(stage.setImage(photo(400, 400))).toBe(false);
+        expect(gl.uniforms.has("uImageScale")).toBe(false);
+    });
+
+    test("setImage returns false when GL reports an upload error", () => {
+        const gl = installWebGLStub({ texImage2D: () => (gl.glError = 0x0505) });
+        const stage = createShaderStage(canvas(), FRAG, VERT);
+        expect(stage.setImage(photo(400, 400))).toBe(false);
+    });
+
+    test("setImage returns false for an image without a size", () => {
+        installWebGLStub();
+        expect(createShaderStage(canvas(), FRAG, VERT).setImage(photo(0, 0))).toBe(false);
+    });
+
+    test("setImage returns false after dispose", () => {
+        installWebGLStub({ loseContext: vi.fn() });
+        const stage = createShaderStage(canvas(), FRAG, VERT);
+        stage.dispose();
+        expect(stage.setImage(photo(400, 400))).toBe(false);
+    });
+
+    test("throws when the context is already lost", () => {
+        const gl = installWebGLStub();
+        gl.contextLost = true;
+        expect(() => createShaderStage(canvas(), FRAG, VERT)).toThrow("context is lost");
+    });
+
     test("throws when WebGL2 is unavailable", () => {
         vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
         expect(() => createShaderStage(canvas(), FRAG, VERT)).toThrow("WebGL2 is unavailable");

@@ -10,6 +10,10 @@ export type FakeGL = {
     shaderOk: boolean;
     programOk: boolean;
     infoLog: string;
+    /** Reported by getParameter(MAX_TEXTURE_SIZE). */
+    maxTextureSize: number;
+    /** Returned (once) by the next getError call; 0 is NO_ERROR. */
+    glError: number;
     [member: string]: unknown;
 };
 
@@ -27,6 +31,16 @@ function createFakeGL(overrides: Partial<FakeGL>): FakeGL {
         shaderOk: true,
         programOk: true,
         infoLog: "",
+        maxTextureSize: 4096,
+        glError: 0,
+        NO_ERROR: 0,
+        MAX_TEXTURE_SIZE: 0x0d33,
+        getError: () => {
+            const error = gl.glError;
+            gl.glError = 0;
+            return error;
+        },
+        getParameter: (name: number) => (name === 0x0d33 ? gl.maxTextureSize : null),
         drawArrays: () => {
             gl.draws++;
         },

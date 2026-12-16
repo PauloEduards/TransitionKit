@@ -11,8 +11,11 @@ export type Uniform = number | readonly [number, number] | readonly [number, num
 export type ShaderStage = {
     /** Float uniforms by name (1f/2f/3f by length); unknown names are ignored. */
     setUniforms(values: Record<string, Uniform>): void;
-    /** Uploads to texture unit 0 (`uImage`) and sets `uImageScale` for a centered cover fit. */
-    setImage(image: HTMLImageElement): void;
+    /**
+     * Uploads to texture unit 0 (`uImage`) and sets `uImageScale` for a centered cover fit.
+     * False when nothing usable was uploaded (too large, upload error, lost context): keep color fill.
+     */
+    setImage(image: HTMLImageElement): boolean;
     /** Draws one frame; no-op when the context is lost or the stage is disposed. */
     draw(): void;
     /** Idempotent: deletes GL objects and calls WEBGL_lose_context.loseContext() once. */
@@ -62,6 +65,8 @@ export function createShaderStage(
         antialias: false,
     });
     if (!gl) throw new Error("[TransMotionKit] WebGL2 is unavailable");
+    // A canvas keeps its context for life, so a lost one would only ever draw nothing.
+    if (gl.isContextLost()) throw new Error("[TransMotionKit] The WebGL2 context is lost");
 
     let program: WebGLProgram;
     try {
@@ -94,20 +99,31 @@ export function createShaderStage(
         setUniforms,
 
         setImage(image) {
-            if (disposed) return;
+            if (disposed || gl.isContextLost()) return false;
+            const { naturalWidth, naturalHeight } = image;
+            const maxSize = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
+            if (!naturalWidth || !naturalHeight) return false;
+            if (naturalWidth > maxSize || naturalHeight > maxSize) return false;
+
             gl.activeTexture(gl.TEXTURE0);
             gl.bindTexture(gl.TEXTURE_2D, texture);
-            // No flip: the image's top row lands at v = 0, matching y-down shader coordinates.
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+            gl.getError(); // Clear any earlier error so the check below is about this upload.
+            try {
+                // No flip: the image's top row lands at v = 0, matching y-down shader coordinates.
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+            } catch {
+                return false; // e.g. SecurityError for an image without CORS.
+            }
+            if (gl.getError() !== gl.NO_ERROR) return false;
             // The default minification filter needs mipmaps, which we do not generate.
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
             // Canvas aspect over image aspect; the longer side of the image is cropped.
-            const ratio =
-                (canvas.width * image.naturalHeight) / (canvas.height * image.naturalWidth);
+            const ratio = (canvas.width * naturalHeight) / (canvas.height * naturalWidth);
             setUniforms({ uImageScale: [Math.min(1, ratio), Math.min(1, 1 / ratio)] });
+            return true;
         },
 
         draw() {
