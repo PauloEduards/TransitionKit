@@ -5,6 +5,7 @@ export default defineMeta({
     name: "Circle",
     category: "shape",
     description: "Rimmed disks swell from the center one after another, then a circular mask opens through them and reveals the page.",
+    engine: "gsap",
     controls: [
         { key: "colors.0", type: "color", label: "Color 1" },
         { key: "colors.1", type: "color", label: "Color 2" },

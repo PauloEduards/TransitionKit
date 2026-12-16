@@ -19,6 +19,14 @@ export function validateTransition(folder: string, def: AnyTransition, meta: Tra
         if (!meta[field]?.trim()) errors.push(`${at} meta ${field} is required`);
     }
 
+    if (meta.engine !== "gsap" && meta.engine !== "webgl") errors.push(`${at} meta engine must be "gsap" or "webgl"`);
+
+    for (const key of Object.keys(meta.previewOptions ?? {})) {
+        if (getOptionValue(def.defaults, key) === undefined) {
+            errors.push(`${at} previewOptions key "${key}" has no matching default`);
+        }
+    }
+
     for (const control of meta.controls) {
         const value = getOptionValue(def.defaults, control.key);
         const where = `${at} control "${control.key}"`;

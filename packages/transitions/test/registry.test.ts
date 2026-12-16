@@ -23,6 +23,7 @@ const meta = (controls: TransitionMeta["controls"]): TransitionMeta => ({
     name: "Draw",
     category: "draw",
     description: "d",
+    engine: "gsap",
     controls,
 });
 const number = (min: number, max: number, step: number) =>
@@ -84,6 +85,18 @@ test("rejects toggle default that is not boolean", () => {
     expect(
         validateTransition("draw", def({ t: "yes" }), meta([{ key: "t", type: "toggle", label: "T" }])),
     ).toContainEqual(expect.stringContaining("t"));
+});
+
+test("rejects a meta without a valid engine", () => {
+    expect(validateTransition("draw", draw, { ...drawMeta, engine: undefined as never })).toContainEqual(
+        expect.stringContaining('engine must be "gsap" or "webgl"'),
+    );
+});
+
+test("rejects previewOptions keys missing from defaults", () => {
+    expect(validateTransition("draw", draw, { ...drawMeta, previewOptions: { nope: 1 } })).toContainEqual(
+        expect.stringContaining('previewOptions key "nope" has no matching default'),
+    );
 });
 
 test("toJs strips types and keeps JSX", async () => {
@@ -177,5 +190,12 @@ describe("emitRegistry", () => {
         expect(catalog).toContain('slug: "multi-line"');
         expect(catalog).toContain('import("@transmotionkit/transitions/transitions/multi-line/MultiLine")');
         expect(catalog).toContain("export const categories");
+    });
+
+    test("catalog carries engine and previewOptions", async () => {
+        const catalog = await readFile(catalogFile, "utf8");
+
+        expect(catalog).toContain('engine: "gsap"');
+        expect(catalog).toContain("previewOptions: {}");
     });
 });

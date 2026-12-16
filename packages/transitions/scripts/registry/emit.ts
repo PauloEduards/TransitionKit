@@ -117,6 +117,8 @@ function catalogModule(transitions: LoadedTransition[]): string {
             `        name: ${JSON.stringify(meta.name)},`,
             `        category: ${JSON.stringify(meta.category)},`,
             `        description: ${JSON.stringify(meta.description)},`,
+            `        engine: ${JSON.stringify(meta.engine)},`,
+            `        previewOptions: ${JSON.stringify(meta.previewOptions ?? {})},`,
             `        pascalName: ${JSON.stringify(pascalName)},`,
             `        controls: ${JSON.stringify(meta.controls)},`,
             `        defaults: ${JSON.stringify(definition.defaults)},`,

@@ -5,6 +5,7 @@ export default defineMeta({
     name: "Square Fill",
     category: "grid",
     description: "A grid of squares pops in as a wave across the screen, then dissolves from the opposite corner.",
+    engine: "gsap",
     controls: [
         { key: "color", type: "color", label: "Color" },
         { key: "squareSize", type: "number", label: "Square size (px)", min: 40, max: 320, step: 10 },

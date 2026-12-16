@@ -22,13 +22,19 @@ export type ToggleControl = BaseControl & { type: "toggle" };
 
 export type Control = ColorControl | NumberControl | SelectControl | ToggleControl;
 
+/** What draws the frames: DOM/SVG elements or a WebGL shader. */
+export type Engine = "gsap" | "webgl";
+
 /** Site-only description of a transition. Never shipped to users. */
 export type TransitionMeta = {
     slug: string;
     name: string;
     category: string;
     description: string;
+    engine: Engine;
     controls: Control[];
+    /** Site only: merged over `defaults` in the studio and previews. */
+    previewOptions?: Record<string, unknown>;
     /**
      * Budget rules this transition is allowed to break, with the reason in a
      * comment next to it. Reviewed explicitly; keep empty whenever possible.

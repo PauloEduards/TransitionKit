@@ -13,6 +13,7 @@ export default defineMeta({
     name: "Multi Line",
     category: "lines",
     description: "Stacked bars sweep across the screen in a staggered wave, horizontally or vertically.",
+    engine: "gsap",
     controls: [
         { key: "colors.0", type: "color", label: "Color 1" },
         { key: "colors.1", type: "color", label: "Color 2" },
