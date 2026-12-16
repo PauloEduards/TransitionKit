@@ -134,8 +134,14 @@ describe("emitRegistry", () => {
                 "DiagonalWipe-TS.json",
                 "Draw-JS.json",
                 "Draw-TS.json",
+                "Ink-JS.json",
+                "Ink-TS.json",
+                "Liquid-JS.json",
+                "Liquid-TS.json",
                 "MultiLine-JS.json",
                 "MultiLine-TS.json",
+                "Pixels-JS.json",
+                "Pixels-TS.json",
                 "SquareFill-JS.json",
                 "SquareFill-TS.json",
                 "registry.json",
@@ -198,5 +204,7 @@ describe("emitRegistry", () => {
 
         expect(catalog).toContain('engine: "gsap"');
         expect(catalog).toContain("previewOptions: {}");
+        expect(catalog).toContain('engine: "webgl"');
+        expect(catalog).toContain('previewOptions: {"image":"/media/tk-cover.jpg"}');
     });
 });

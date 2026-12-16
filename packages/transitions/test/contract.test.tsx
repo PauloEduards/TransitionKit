@@ -11,6 +11,7 @@ import {
     findForbiddenProps,
     totalDuration,
 } from "./budget";
+import { installWebGLStub } from "./webglStub";
 
 const definitions = import.meta.glob<AnyTransition>("../transitions/*/[A-Z]*.tsx", {
     eager: true,
@@ -23,10 +24,18 @@ const metas = import.meta.glob<TransitionMeta>("../transitions/*/*.meta.ts", {
 
 const folderOf = (path: string) => path.split("/").at(-2) as string;
 
-const entries =Object.entries(definitions).map(([path, definition]) => {
+const entries = Object.entries(definitions).map(([path, definition]) => {
     const folder = folderOf(path);
     const meta = Object.entries(metas).find(([metaPath]) => folderOf(metaPath) === folder)?.[1];
     return { folder, definition, meta };
+});
+
+// jsdom has no WebGL: shader transitions draw into a fake context.
+beforeEach(() => {
+    installWebGLStub();
+});
+afterEach(() => {
+    vi.restoreAllMocks();
 });
 
 const WIDTH = 1280;
@@ -65,9 +74,12 @@ describe.each(entries)("$folder", ({ folder, definition, meta }) => {
 
     test(`≤ ${MAX_ELEMENTS} animated elements with defaults`, () => {
         const { timelines } = mount(definition);
+        const size = collectTargets(timelines).size;
 
-        expect(collectTargets(timelines).size).toBeGreaterThan(0);
-        expect(collectTargets(timelines).size).toBeLessThanOrEqual(MAX_ELEMENTS);
+        // A shader tweens a plain progress object and draws on one canvas: no DOM targets.
+        if (meta?.engine === "webgl") expect(size).toBe(0);
+        else expect(size).toBeGreaterThan(0);
+        expect(size).toBeLessThanOrEqual(MAX_ELEMENTS);
     });
 
     test(`total duration ≤ ${MAX_DURATION}s with defaults`, () => {

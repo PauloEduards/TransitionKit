@@ -45,3 +45,13 @@ test("probes only once", async () => {
     isWebGL2Supported();
     expect(getContext).toHaveBeenCalledTimes(1);
 });
+
+test("the probe's released context does not leave later canvases lost", async () => {
+    const gl = installWebGLStub();
+    const isWebGL2Supported = await freshProbe();
+    isWebGL2Supported();
+    const { createShaderStage } = await import("../../webgl/stage");
+
+    expect(() => createShaderStage(document.createElement("canvas"), "f", "v")).not.toThrow();
+    expect(gl.contextLost).toBe(false);
+});
