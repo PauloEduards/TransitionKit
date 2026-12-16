@@ -27,6 +27,9 @@ const RUNTIME_FILES = [
     "adapters/next.ts",
 ];
 
+/** Shader helpers shipped as their own item, so GSAP-only installs never get them. */
+const WEBGL_FILES = ["stage.ts", "glsl.ts", "shaderTransition.tsx"];
+
 type Lang = "TS" | "JS";
 
 type RegistryFile = { path: string; type: "registry:file"; target: string; content: string };
@@ -150,7 +153,10 @@ export async function emitRegistry({
 }: EmitOptions): Promise<void> {
     const transitions = await loadTransitions(transitionsDir);
     const runtimeDir = join(PACKAGE_DIR, "runtime");
-    const toRuntime = (source: string) => source.replaceAll("../../runtime/", "../runtime/");
+    const webglDir = join(PACKAGE_DIR, "webgl");
+    // Installed transitions sit one level closer to runtime/ and webgl/ than in this package.
+    const toInstalled = (source: string) =>
+        source.replaceAll("../../runtime/", "../runtime/").replaceAll("../../webgl/", "../webgl/");
 
     await mkdir(outDir, { recursive: true });
     await mkdir(dirname(catalogFile), { recursive: true });
@@ -173,11 +179,28 @@ export async function emitRegistry({
         await write(runtimeItem.name, runtimeItem);
         index.push(runtimeItem);
 
+        const webglFiles = await Promise.all(
+            WEBGL_FILES.map((file) => registryFile(join(webglDir, file), `webgl/${file}`, lang)),
+        );
+        const webglItem = item(
+            `webgl-${lang}`,
+            "TransMotionKit WebGL",
+            "WebGL2 shader helpers used by TransMotionKit's WebGL transitions.",
+            webglFiles,
+        );
+        await write(webglItem.name, webglItem);
+        index.push(webglItem);
+
         for (const t of transitions) {
-            const file = await registryFile(t.sourcePath, `transitions/${t.pascalName}.tsx`, lang, toRuntime);
-            const transitionItem = item(`${t.pascalName}-${lang}`, t.meta.name, t.meta.description, [file], [
-                `${baseUrl}/r/runtime-${lang}.json`,
-            ]);
+            const file = await registryFile(t.sourcePath, `transitions/${t.pascalName}.tsx`, lang, toInstalled);
+            const helpers = t.meta.engine === "webgl" ? [runtimeItem, webglItem] : [runtimeItem];
+            const transitionItem = item(
+                `${t.pascalName}-${lang}`,
+                t.meta.name,
+                t.meta.description,
+                [file],
+                helpers.map((helper) => `${baseUrl}/r/${helper.name}.json`),
+            );
             await write(transitionItem.name, transitionItem);
             index.push(transitionItem);
         }

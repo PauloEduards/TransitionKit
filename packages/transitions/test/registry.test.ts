@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { mkdtemp, readFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import ts from "typescript";
 
 import type { TransitionMeta } from "../meta/defineMeta";
@@ -123,7 +123,7 @@ describe("emitRegistry", () => {
 
     const readItem = async (name: string) => JSON.parse(await readFile(join(outDir, `${name}.json`), "utf8"));
 
-    test("writes TS and JS items for every transition plus runtime and index", async () => {
+    test("writes TS and JS items for every transition plus runtime, webgl and index", async () => {
         const files = (await readdir(outDir)).sort();
 
         expect(files).toEqual(
@@ -151,6 +151,8 @@ describe("emitRegistry", () => {
                 "registry.json",
                 "runtime-JS.json",
                 "runtime-TS.json",
+                "webgl-JS.json",
+                "webgl-TS.json",
             ].sort(),
         );
     });
@@ -191,6 +193,80 @@ describe("emitRegistry", () => {
                 });
                 expect(result.diagnostics, file.target).toEqual([]);
                 expect(file.content, file.target).not.toMatch(/\bimport type\b|: (string|number|boolean)\b/);
+            }
+        }
+    });
+
+    test("writes webgl items with the three helper files", async () => {
+        const item = await readItem("webgl-TS");
+
+        expect(item.title).toBe("TransMotionKit WebGL");
+        expect(item.files.map((f: { target: string }) => f.target)).toEqual([
+            "components/transmotionkit/webgl/stage.ts",
+            "components/transmotionkit/webgl/glsl.ts",
+            "components/transmotionkit/webgl/shaderTransition.tsx",
+        ]);
+    });
+
+    test("WebGL transitions depend on runtime and webgl; GSAP ones only on runtime", async () => {
+        for (const lang of ["TS", "JS"]) {
+            expect((await readItem(`Liquid-${lang}`)).registryDependencies).toEqual([
+                `https://tmk.dev/r/runtime-${lang}.json`,
+                `https://tmk.dev/r/webgl-${lang}.json`,
+            ]);
+            expect((await readItem(`MultiLine-${lang}`)).registryDependencies).toEqual([
+                `https://tmk.dev/r/runtime-${lang}.json`,
+            ]);
+        }
+    });
+
+    test("WebGL transition source imports webgl relative to its installed location", async () => {
+        const content: string = (await readItem("Liquid-TS")).files[0].content;
+
+        expect(content).toContain('from "../webgl/shaderTransition"');
+        expect(content).not.toContain("../../webgl");
+    });
+
+    test("webgl JS item compiles to .js/.jsx with no TypeScript syntax", async () => {
+        const files: { target: string; content: string }[] = (await readItem("webgl-JS")).files;
+
+        expect(files.map((f) => f.target)).toEqual([
+            "components/transmotionkit/webgl/stage.js",
+            "components/transmotionkit/webgl/glsl.js",
+            "components/transmotionkit/webgl/shaderTransition.jsx",
+        ]);
+        for (const file of files) {
+            const result = ts.transpileModule(file.content, {
+                fileName: file.target,
+                reportDiagnostics: true,
+                compilerOptions: { allowJs: true, jsx: ts.JsxEmit.Preserve },
+            });
+            expect(result.diagnostics, file.target).toEqual([]);
+            expect(file.content, file.target).not.toMatch(/\bimport type\b|: (string|number|boolean)\b/);
+        }
+    });
+
+    test("every relative import of an installed item resolves to a file it installs", async () => {
+        const items = (await readdir(outDir)).filter((file) => file !== "registry.json");
+
+        for (const file of items) {
+            const item = await readItem(file.replace(/\.json$/, ""));
+            const dependencies = await Promise.all(
+                (item.registryDependencies ?? []).map((url: string) => readItem(posix.basename(url, ".json"))),
+            );
+            // The webgl helpers import the runtime, which every transition item also depends on.
+            const installed = item.name.startsWith("webgl-")
+                ? [item, await readItem(item.name.replace("webgl", "runtime"))]
+                : [item, ...dependencies];
+            const files: { target: string; content: string }[] = installed.flatMap((entry) => entry.files);
+            const targets = new Set(files.map((f) => f.target.replace(/\.[jt]sx?$/, "")));
+
+            for (const { target, content } of item.files as { target: string; content: string }[]) {
+                for (const { fileName } of ts.preProcessFile(content, true, true).importedFiles) {
+                    if (!fileName.startsWith(".")) continue;
+                    const resolved = posix.join(posix.dirname(target), fileName);
+                    expect(targets.has(resolved), `${file}: ${target} imports ${fileName}`).toBe(true);
+                }
             }
         }
     });
