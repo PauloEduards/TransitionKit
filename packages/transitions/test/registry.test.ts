@@ -208,6 +208,14 @@ describe("emitRegistry", () => {
         ]);
     });
 
+    test("webgl items depend on the matching runtime item", async () => {
+        for (const lang of ["TS", "JS"]) {
+            expect((await readItem(`webgl-${lang}`)).registryDependencies).toEqual([
+                `https://tmk.dev/r/runtime-${lang}.json`,
+            ]);
+        }
+    });
+
     test("WebGL transitions depend on runtime and webgl; GSAP ones only on runtime", async () => {
         for (const lang of ["TS", "JS"]) {
             expect((await readItem(`Liquid-${lang}`)).registryDependencies).toEqual([
@@ -254,11 +262,7 @@ describe("emitRegistry", () => {
             const dependencies = await Promise.all(
                 (item.registryDependencies ?? []).map((url: string) => readItem(posix.basename(url, ".json"))),
             );
-            // The webgl helpers import the runtime, which every transition item also depends on.
-            const installed = item.name.startsWith("webgl-")
-                ? [item, await readItem(item.name.replace("webgl", "runtime"))]
-                : [item, ...dependencies];
-            const files: { target: string; content: string }[] = installed.flatMap((entry) => entry.files);
+            const files: { target: string; content: string }[] = [item, ...dependencies].flatMap((e) => e.files);
             const targets = new Set(files.map((f) => f.target.replace(/\.[jt]sx?$/, "")));
 
             for (const { target, content } of item.files as { target: string; content: string }[]) {

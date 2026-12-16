@@ -1,5 +1,6 @@
-// End-to-end install check: a fresh Next.js app installs Draw from the local
-// registry with the shadcn CLI (TS and JS), wires the provider, and builds.
+// End-to-end install check: a fresh Next.js app installs Draw (GSAP) and Liquid
+// (WebGL) from the local registry with the shadcn CLI (TS and JS), wires the
+// provider with Draw and a link with Liquid, and builds.
 // Usage: pnpm verify:install
 import { execSync, spawn } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
@@ -46,12 +47,16 @@ export default function RootLayout({ children }${childrenType}) {
 }
 `,
         [`app/page.${ext}`]: `import { TransitionLink } from "@/components/transmotionkit/runtime/TransitionLink";
+import liquid from "@/components/transmotionkit/transitions/Liquid";
 
 export default function Home() {
     return (
         <main>
             <h1>Home</h1>
             <TransitionLink href="/about" options={{ color: "#ff0066" }}>About</TransitionLink>
+            <TransitionLink href="/about" transition={liquid} options={{ colors: ["#ff0066", "#120f17"] }}>
+                About with Liquid
+            </TransitionLink>
         </main>
     );
 }
@@ -101,6 +106,7 @@ try {
         );
         run("npx shadcn@latest init -d -y", dir);
         run(`npx shadcn@latest add ${BASE}/r/Draw-${lang}.json -y`, dir);
+        run(`npx shadcn@latest add ${BASE}/r/Liquid-${lang}.json -y`, dir);
         writeApp(dir, lang, srcDir);
         run("pnpm build", dir);
         console.log(`\n✔ ${name} install builds`);

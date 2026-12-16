@@ -187,6 +187,7 @@ export async function emitRegistry({
             "TransMotionKit WebGL",
             "WebGL2 shader helpers used by TransMotionKit's WebGL transitions.",
             webglFiles,
+            [`${baseUrl}/r/runtime-${lang}.json`],
         );
         await write(webglItem.name, webglItem);
         index.push(webglItem);
