@@ -114,20 +114,17 @@ export function TransitionRoot({
         (href, definition, overrides, origin) => {
             if (stateRef.current !== "idle") return;
 
+            const target = definition ?? latest.current.transition;
+            const unsupported = target.supported?.() === false;
             const reduce = prefersReducedMotion();
 
-            if (reduce && latest.current.reducedMotion === "none") {
+            // An unsupported transition always fades, even with reducedMotion "none".
+            if (!unsupported && reduce && latest.current.reducedMotion === "none") {
                 latest.current.adapter.navigate(href);
                 return;
             }
 
-            start(
-                href,
-                reduce ? "fade" : "full",
-                definition ?? latest.current.transition,
-                overrides,
-                origin ?? null,
-            );
+            start(href, unsupported || reduce ? "fade" : "full", target, overrides, origin ?? null);
         },
         [start],
     );
@@ -195,7 +192,8 @@ export function TransitionRoot({
                 return;
             }
 
-            if (latest.current.animateOnBack && !prefersReducedMotion()) {
+            const supported = latest.current.transition.supported?.() !== false;
+            if (latest.current.animateOnBack && supported && !prefersReducedMotion()) {
                 start(latest.current.adapter.currentHref(), "back", latest.current.transition, undefined, null);
             }
         };

@@ -34,6 +34,10 @@ export type TransitionDefinition<TOptions extends object> = {
         bivarianceHack(props: TransitionViewProps<TOptions>): ReactNode;
     }["bivarianceHack"];
     build(ctx: TransitionContext, options: Required<TOptions>): TransitionTimelines;
+    /** False when the browser cannot run this transition; the runtime fades instead. */
+    supported?(): boolean;
+    /** Color that actually covers the page, used by the fade panel. */
+    coverColor?(options: Required<TOptions>): string;
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import gsap from "gsap";
 
 import { useTransitionKit, type TransitionState } from "../runtime/context";
 import { TransitionRoot } from "../runtime/TransitionRoot";
@@ -248,6 +249,81 @@ test("build receives direction 'back' and the center origin on animated popstate
 
     expect(contexts[0].direction).toBe("back");
     expect(contexts[0].origin).toEqual({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
+});
+
+const unsupportedTransition: AnyTransition = { ...instantTransition, supported: () => false };
+
+test("an unsupported transition plays the fade panel instead of its View", async () => {
+    const { adapter, states } = setup({ transition: unsupportedTransition });
+
+    await userEvent.click(screen.getByText("go"));
+
+    expect(document.querySelector("[data-tmk-fade]")).not.toBeNull();
+    expect(screen.queryByTestId("panel")).toBeNull();
+
+    await waitFor(() => expect(states.at(-1)).toBe("navigating"));
+    act(() => adapter.ready());
+    await waitFor(() => expect(states.at(-1)).toBe("idle"));
+    expect(adapter.navigated).toEqual(["/about"]);
+});
+
+test("an unsupported transition fades even with reducedMotion 'none'", async () => {
+    reducedMotion.matches = true;
+    setup({ transition: unsupportedTransition, reducedMotion: "none" });
+
+    await userEvent.click(screen.getByText("go"));
+
+    expect(document.querySelector("[data-tmk-fade]")).not.toBeNull();
+});
+
+test("fade uses coverColor when the transition defines it", async () => {
+    reducedMotion.matches = true;
+    const coverColor = vi.fn(() => "#abcdef");
+    setup({ transition: { ...instantTransition, coverColor } });
+
+    await userEvent.click(screen.getByText("go"));
+
+    const fade = document.querySelector("[data-tmk-fade]") as HTMLElement;
+    expect(fade.style.background).toBe("rgb(171, 205, 239)");
+    expect(coverColor).toHaveBeenCalledWith({ color: "#123456" });
+});
+
+test("animated popstate with an unsupported transition mounts no overlay", () => {
+    const { adapter, states } = setup({ transition: unsupportedTransition, animateOnBack: true });
+
+    act(() => {
+        window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(overlay()).toBeNull();
+    expect(states).toEqual([]);
+    expect(adapter.navigated).toEqual([]);
+});
+
+test("timelines that tween only plain objects raise no GSAP target warning", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const proxyTransition: AnyTransition = {
+        ...instantTransition,
+        build: () => {
+            const proxy = { progress: 0 };
+            const cover = gsap
+                .timeline({ paused: true })
+                .to(proxy, { progress: 1, duration: 0.01 })
+                .addLabel("covered");
+            const reveal = gsap.timeline({ paused: true }).to(proxy, { progress: 0, duration: 0.01 });
+
+            return { cover, reveal };
+        },
+    };
+    const { adapter, states } = setup({ transition: proxyTransition });
+
+    await userEvent.click(screen.getByText("go"));
+    await waitFor(() => expect(states.at(-1)).toBe("navigating"));
+    act(() => adapter.ready());
+    await waitFor(() => expect(states.at(-1)).toBe("idle"));
+
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
 });
 
 test("useTransitionKit throws outside a root", () => {

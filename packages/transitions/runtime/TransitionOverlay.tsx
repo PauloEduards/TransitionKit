@@ -50,7 +50,9 @@ const containedStyle: CSSProperties = {
     pointerEvents: "auto",
 };
 
-function fadeColor(options: Record<string, unknown>): string {
+function fadeColor(definition: AnyTransition, options: Record<string, unknown>): string {
+    const cover = definition.coverColor?.(options as never);
+    if (cover !== undefined) return cover;
     if (typeof options.color === "string") return options.color;
     if (Array.isArray(options.colors) && typeof options.colors[0] === "string") {
         return options.colors[0];
@@ -111,7 +113,9 @@ export function TransitionOverlay({ request, contained, onCovered, onDone, onErr
                 return;
             }
 
-            gsap.set(timelineTargets(timelines), { willChange: "transform" });
+            // Canvas transitions tween plain objects; GSAP warns on an empty target list.
+            const targets = timelineTargets(timelines);
+            if (targets.length > 0) gsap.set(targets, { willChange: "transform" });
 
             const run = async () => {
                 if (mode === "back") {
@@ -157,7 +161,7 @@ export function TransitionOverlay({ request, contained, onCovered, onDone, onErr
                         style={{
                             position: "absolute",
                             inset: 0,
-                            background: fadeColor(request.options),
+                            background: fadeColor(request.definition, request.options),
                         }}
                     />
                 ) : (
