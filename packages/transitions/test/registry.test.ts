@@ -115,6 +115,8 @@ describe("emitRegistry", () => {
 
         expect(files).toEqual(
             [
+                "Circle-JS.json",
+                "Circle-TS.json",
                 "DiagonalWipe-JS.json",
                 "DiagonalWipe-TS.json",
                 "Draw-JS.json",

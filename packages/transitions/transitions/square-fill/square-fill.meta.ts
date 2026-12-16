@@ -7,7 +7,7 @@ export default defineMeta({
     description: "A grid of squares pops in as a wave across the screen, then dissolves from the opposite corner.",
     controls: [
         { key: "color", type: "color", label: "Color" },
-        { key: "squareSize", type: "number", label: "Square size", min: 40, max: 320, step: 10 },
+        { key: "squareSize", type: "number", label: "Square size (px)", min: 40, max: 320, step: 10 },
         { key: "duration", type: "number", label: "Duration", min: 0.4, max: 2, step: 0.05 },
         {
             key: "from",

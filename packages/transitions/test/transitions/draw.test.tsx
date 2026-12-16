@@ -18,10 +18,13 @@ test("stroke path uses the configured color", () => {
     expect(container.querySelector("path")?.getAttribute("stroke")).toBe("#ff0000");
 });
 
-test("stroke keeps a uniform width under non-uniform viewport scaling", () => {
+test("path is fitted to the viewport without scaling the stroke", () => {
     const { container } = render(<draw.View options={draw.defaults} width={390} height={844} />);
+    const path = container.querySelector("path")!;
 
-    expect(container.querySelector("path")?.getAttribute("vector-effect")).toBe("non-scaling-stroke");
+    expect(path.getAttribute("vector-effect")).toBeNull();
+    expect(path.closest("g")).toBeNull();
+    expect(path.getAttribute("d")).toMatch(/^M-?[0-9.]+ /);
 });
 
 function coverTweens() {
@@ -38,14 +41,12 @@ function coverTweens() {
     return { cover, tweens: cover.getChildren(true, true, false) as gsap.core.Tween[] };
 }
 
-test("cover draws a thin line first, then thickens to 30% of the larger viewport side", () => {
+test("cover draws and swells together to 25% of the larger viewport side", () => {
     const { tweens } = coverTweens();
-    const first = tweens[0].vars;
-    const last = tweens.at(-1)!.vars;
+    const vars = tweens[0].vars;
 
-    expect(first.strokeDashoffset).toBe(0);
-    expect(Number(first.strokeWidth)).toBeLessThanOrEqual(720 * 0.1);
-    expect(last.strokeWidth).toBeCloseTo(384);
+    expect(vars.strokeDashoffset).toBe(0);
+    expect(vars.strokeWidth).toBeCloseTo(320);
 });
 
 test("cover lasts exactly `duration`", () => {
