@@ -146,12 +146,16 @@ export default function InstallationPage() {
 
                 <DocSection id="performance" title="Performance">
                     <p>
-                        Outside a transition the runtime costs nothing: no elements, timers or listeners. Every default
-                        animates at most 60 elements using transforms and opacity.
+                        Outside a transition the runtime costs nothing: no elements, timers or listeners. By default,
+                        GSAP transitions animate at most 60 DOM or SVG elements and never animate layout properties.
                     </p>
                     <p>
                         Raising options like <code>quantity</code> or lowering <code>squareSize</code> adds elements and
                         costs more on low-end phones. That trade-off is yours to make.
+                    </p>
+                    <p>
+                        WebGL transitions draw on a canvas, only while a transition runs, at a device pixel ratio of at
+                        most 2 and at most 2.1 million pixels per frame. Nothing is kept alive afterwards.
                     </p>
                 </DocSection>
 
@@ -171,6 +175,22 @@ export default function InstallationPage() {
                         Prefer not to use the CLI? Open a transition&apos;s Code tab, copy the source into{" "}
                         <code>components/transmotionkit/transitions</code>, copy the runtime files the same way, and
                         install <code>gsap</code> and <code>@gsap/react</code>.
+                    </p>
+                    <p>
+                        WebGL transitions also need <code>stage.ts</code>, <code>glsl.ts</code> and{" "}
+                        <code>shaderTransition.tsx</code> in <code>components/transmotionkit/webgl</code>. GSAP
+                        transitions do not.
+                    </p>
+                    <p>
+                        The source of these shared files is in{" "}
+                        <a href="/r/runtime-TS.json" className="text-accent underline-offset-4 hover:underline">
+                            runtime-TS.json
+                        </a>{" "}
+                        and{" "}
+                        <a href="/r/webgl-TS.json" className="text-accent underline-offset-4 hover:underline">
+                            webgl-TS.json
+                        </a>
+                        . For JavaScript, use the <code>-JS</code> files.
                     </p>
                 </DocSection>
             </main>
