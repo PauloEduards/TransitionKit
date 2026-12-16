@@ -165,6 +165,10 @@ export default function InstallationPage() {
                         fade, so navigation still works.
                     </p>
                     <p>
+                        If shadcn asks to overwrite the runtime files, accept: WebGL transitions need the current
+                        runtime.
+                    </p>
+                    <p>
                         With <code>fill: &quot;image&quot;</code>, serve the photo from the same origin as your site or
                         with CORS headers. If it cannot load, the transition plays in its colors instead.
                     </p>

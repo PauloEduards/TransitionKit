@@ -45,11 +45,13 @@ export function EngineTag({ engine, focusable = false, descriptionId, align = "s
             >
                 {label}
             </span>
-            {/* `invisible`, not just transparent: it stays out of a parent link's accessible name. The
-                padding (not margin) bridges the gap so the pointer can move onto the tooltip. */}
+            {/* Inside a link (not focusable), aria-hidden keeps the text out of the link's accessible
+                name even while hovered; the link's aria-describedby still reads it. The padding (not
+                margin) bridges the gap so the pointer can move onto the tooltip. */}
             <span
                 role="tooltip"
                 id={id}
+                aria-hidden={focusable ? undefined : true}
                 className={cx(
                     "invisible absolute top-full z-20 w-64 max-w-[calc(100vw-8rem)] pt-2",
                     "group-hover/tag:visible group-focus-within/tag:visible",
