@@ -47,10 +47,39 @@ test("ctrl+click on a library card opens a new tab without the overlay", async (
 });
 
 test("registry is served", async ({ request }) => {
-    for (const name of ["registry", "runtime-TS", "runtime-JS", "Draw-TS", "Draw-JS"]) {
+    for (const name of ["registry", "runtime-TS", "runtime-JS", "Draw-TS", "Draw-JS", "webgl-TS", "Liquid-TS"]) {
         const response = await request.get(`/r/${name}.json`);
         expect(response.ok(), name).toBe(true);
     }
+});
+
+test("a WebGL transition draws on a canvas and leaves nothing behind", async ({ page }) => {
+    // Headless Chromium renders WebGL in software, which is slow.
+    test.setTimeout(90_000);
+    const slow = { timeout: 20_000 };
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+    });
+
+    const overlay = page.locator('[data-tmk-overlay="contained"]');
+    const canvas = page.locator("canvas[data-tmk-shader]");
+
+    await page.goto("/transitions/liquid");
+    // The first autoplay run shows the page is hydrated: an earlier click would be lost.
+    await expect(overlay).toBeAttached(slow);
+    await page.getByRole("button", { name: "Pause previews", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Play previews", exact: true })).toBeVisible();
+    await expect(overlay).toHaveCount(0, slow);
+
+    await page.getByRole("button", { name: "Replay", exact: true }).click();
+    // The fade fallback and direct navigation render no shader canvas.
+    await expect(overlay.locator("canvas[data-tmk-shader]")).toBeAttached(slow);
+    await expect(overlay).toHaveCount(0, slow);
+    await expect(canvas).toHaveCount(0);
+    // A shader that fails to build mounts the canvas too, but logs an error.
+    expect(errors).toEqual([]);
 });
 
 test("unknown slug returns 404", async ({ page }) => {
