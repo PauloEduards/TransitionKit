@@ -1,0 +1,221 @@
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+import type { TransitionMeta } from "../../meta/defineMeta";
+import type { AnyTransition } from "../../runtime/types";
+import { toJs } from "./toJs";
+import { validateTransition } from "./validate";
+
+const PACKAGE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const TARGET_ROOT = "components/transmotionkit";
+const DEPENDENCIES = ["gsap", "@gsap/react"];
+const ITEM_SCHEMA = "https://ui.shadcn.com/schema/registry-item.json";
+
+/** Runtime files shipped to users. `adapters/preview.ts` is site-only. */
+const RUNTIME_FILES = [
+    "types.ts",
+    "defineTransition.ts",
+    "timelineTargets.ts",
+    "overlayOrigin.ts",
+    "shouldHandleClick.ts",
+    "context.ts",
+    "TransitionOverlay.tsx",
+    "TransitionRoot.tsx",
+    "TransitionLink.tsx",
+    "TransitionProvider.tsx",
+    "adapters/next.ts",
+];
+
+/** Shader helpers shipped as their own item, so GSAP-only installs never get them. */
+const WEBGL_FILES = ["stage.ts", "glsl.ts", "shaderTransition.tsx"];
+
+type Lang = "TS" | "JS";
+
+type RegistryFile = { path: string; type: "registry:file"; target: string; content: string };
+
+type LoadedTransition = {
+    folder: string;
+    pascalName: string;
+    sourcePath: string;
+    definition: AnyTransition;
+    meta: TransitionMeta;
+};
+
+export type EmitOptions = {
+    outDir: string;
+    catalogFile: string;
+    baseUrl: string;
+    transitionsDir?: string;
+};
+
+const jsExtension = (path: string) => path.replace(/\.tsx$/, ".jsx").replace(/\.ts$/, ".js");
+
+async function registryFile(sourcePath: string, relTarget: string, lang: Lang, rewrite = (s: string) => s) {
+    let content = rewrite(await readFile(sourcePath, "utf8"));
+    let target = relTarget;
+
+    if (lang === "JS") {
+        content = await toJs(content, basename(sourcePath));
+        target = jsExtension(relTarget);
+    }
+
+    return {
+        path: `transmotionkit/${target}`,
+        type: "registry:file",
+        target: `${TARGET_ROOT}/${target}`,
+        content,
+    } satisfies RegistryFile;
+}
+
+async function loadTransitions(transitionsDir: string): Promise<LoadedTransition[]> {
+    const folders = (await readdir(transitionsDir, { withFileTypes: true }))
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name);
+
+    const loaded: LoadedTransition[] = [];
+    const errors: string[] = [];
+
+    for (const folder of folders) {
+        const dir = join(transitionsDir, folder);
+        const component = (await readdir(dir)).find((file) => /^[A-Z][A-Za-z0-9]*\.tsx$/.test(file));
+
+        if (!component) {
+            errors.push(`[${folder}] missing PascalCase component file`);
+            continue;
+        }
+
+        const sourcePath = join(dir, component);
+        const definition = (await import(pathToFileURL(sourcePath).href)).default as AnyTransition;
+        const meta = (await import(pathToFileURL(join(dir, `${folder}.meta.ts`)).href)).default as TransitionMeta;
+
+        errors.push(...validateTransition(folder, definition, meta));
+        loaded.push({ folder, pascalName: component.replace(/\.tsx$/, ""), sourcePath, definition, meta });
+    }
+
+    if (errors.length) throw new Error(`Invalid transitions:\n${errors.join("\n")}`);
+
+    return loaded.sort(
+        (a, b) => a.meta.category.localeCompare(b.meta.category) || a.meta.name.localeCompare(b.meta.name),
+    );
+}
+
+function item(name: string, title: string, description: string, files: RegistryFile[], registryDependencies?: string[]) {
+    return {
+        $schema: ITEM_SCHEMA,
+        name,
+        type: "registry:file",
+        title,
+        description,
+        dependencies: DEPENDENCIES,
+        ...(registryDependencies ? { registryDependencies } : {}),
+        files,
+    };
+}
+
+function catalogModule(transitions: LoadedTransition[]): string {
+    const entries = transitions.map(({ folder, pascalName, definition, meta }) =>
+        [
+            "    {",
+            `        slug: ${JSON.stringify(meta.slug)},`,
+            `        name: ${JSON.stringify(meta.name)},`,
+            `        category: ${JSON.stringify(meta.category)},`,
+            `        description: ${JSON.stringify(meta.description)},`,
+            `        engine: ${JSON.stringify(meta.engine)},`,
+            `        previewOptions: ${JSON.stringify(meta.previewOptions ?? {})},`,
+            `        pascalName: ${JSON.stringify(pascalName)},`,
+            `        controls: ${JSON.stringify(meta.controls)},`,
+            `        defaults: ${JSON.stringify(definition.defaults)},`,
+            `        load: () => import("@transmotionkit/transitions/transitions/${folder}/${pascalName}"),`,
+            "    },",
+        ].join("\n"),
+    );
+    const categories = [...new Set(transitions.map((t) => t.meta.category))];
+
+    return [
+        "// Generated by packages/transitions/scripts/build-registry.ts — do not edit.",
+        'import type { CatalogEntry } from "@transmotionkit/transitions/meta/catalog";',
+        "",
+        "export const catalog: CatalogEntry[] = [",
+        ...entries,
+        "];",
+        "",
+        `export const categories: string[] = ${JSON.stringify(categories)};`,
+        "",
+    ].join("\n");
+}
+
+export async function emitRegistry({
+    outDir,
+    catalogFile,
+    baseUrl,
+    transitionsDir = join(PACKAGE_DIR, "transitions"),
+}: EmitOptions): Promise<void> {
+    const transitions = await loadTransitions(transitionsDir);
+    const runtimeDir = join(PACKAGE_DIR, "runtime");
+    const webglDir = join(PACKAGE_DIR, "webgl");
+    // Installed transitions sit one level closer to runtime/ and webgl/ than in this package.
+    const toInstalled = (source: string) =>
+        source.replaceAll("../../runtime/", "../runtime/").replaceAll("../../webgl/", "../webgl/");
+
+    await mkdir(outDir, { recursive: true });
+    await mkdir(dirname(catalogFile), { recursive: true });
+
+    const write = (name: string, data: unknown) =>
+        writeFile(join(outDir, `${name}.json`), `${JSON.stringify(data, null, 2)}\n`);
+
+    const index: unknown[] = [];
+
+    for (const lang of ["TS", "JS"] as const) {
+        const runtimeFiles = await Promise.all(
+            RUNTIME_FILES.map((file) => registryFile(join(runtimeDir, file), `runtime/${file}`, lang)),
+        );
+        const runtimeItem = item(
+            `runtime-${lang}`,
+            "TransMotionKit runtime",
+            "Provider, link and overlay that run TransMotionKit transitions in Next.js.",
+            runtimeFiles,
+        );
+        await write(runtimeItem.name, runtimeItem);
+        index.push(runtimeItem);
+
+        const webglFiles = await Promise.all(
+            WEBGL_FILES.map((file) => registryFile(join(webglDir, file), `webgl/${file}`, lang)),
+        );
+        const webglItem = item(
+            `webgl-${lang}`,
+            "TransMotionKit WebGL",
+            "WebGL2 shader helpers used by TransMotionKit's WebGL transitions.",
+            webglFiles,
+            [`${baseUrl}/r/runtime-${lang}.json`],
+        );
+        await write(webglItem.name, webglItem);
+        index.push(webglItem);
+
+        for (const t of transitions) {
+            const file = await registryFile(t.sourcePath, `transitions/${t.pascalName}.tsx`, lang, toInstalled);
+            const helpers = t.meta.engine === "webgl" ? [runtimeItem, webglItem] : [runtimeItem];
+            const transitionItem = item(
+                `${t.pascalName}-${lang}`,
+                t.meta.name,
+                t.meta.description,
+                [file],
+                helpers.map((helper) => `${baseUrl}/r/${helper.name}.json`),
+            );
+            await write(transitionItem.name, transitionItem);
+            index.push(transitionItem);
+        }
+    }
+
+    await write("registry", {
+        $schema: "https://ui.shadcn.com/schema/registry.json",
+        name: "transmotionkit",
+        homepage: baseUrl,
+        items: index.map((entry) => {
+            const { files, ...rest } = entry as { files: RegistryFile[] };
+            return { ...rest, files: files.map(({ content: _content, ...meta }) => meta) };
+        }),
+    });
+
+    await writeFile(catalogFile, catalogModule(transitions));
+}

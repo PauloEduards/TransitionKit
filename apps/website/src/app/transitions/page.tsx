@@ -1,19 +1,24 @@
-// import AmbientLinesBackground from "@/components/background/AmbientLinesBackground";
-import DotGrid from "@/components/background/AmbientLinesBackground";
-import TransitionCatalog from "@/components/transitions/TransitionCatalog";
+import type { Metadata } from "next";
 
-export default function TransitionsPage() {
+import { LibraryGrid } from "@/components/library/LibraryGrid";
+import { catalog } from "@/lib/catalog";
+
+export const metadata: Metadata = {
+    title: "Library",
+    description: "Every TransMotionKit page transition, previewed live. Open one to customize it and copy the code.",
+};
+
+export default function LibraryPage() {
     return (
-        <main className="relative min-h-screen overflow-hidden">
-            {/* Background */}
-            <DotGrid
-                className="pointer-events-none absolute! inset-0! h-full! w-full! p-0!"
-            />
+        <main className="mx-auto max-w-7xl space-y-10 px-4 py-14 outline-none sm:px-6 lg:px-8">
+            <header className="max-w-2xl space-y-3">
+                <h1 className="text-4xl font-semibold tracking-tight text-text sm:text-5xl">Library</h1>
+                <p className="text-base leading-7 text-text-muted">
+                    {catalog.length} page transitions, previewed live. Open one to tune its values and copy the code.
+                </p>
+            </header>
 
-            {/* Conteúdo */}
-            <div className="relative z-10">
-                <TransitionCatalog />
-            </div>
+            <LibraryGrid />
         </main>
     );
 }

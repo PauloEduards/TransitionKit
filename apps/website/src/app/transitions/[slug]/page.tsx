@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import { EngineTag } from "@/components/library/EngineTag";
+import { LibrarySidebar } from "@/components/library/LibrarySidebar";
+import { RelatedTransitions } from "@/components/library/RelatedTransitions";
+import { Button } from "@/components/ui/Button";
+import { catalog, categoryLabel, findEntry } from "@/lib/catalog";
+import { readTransitionSources } from "@/lib/sources";
+import { TransitionStudio } from "./TransitionStudio";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+    return catalog.map((entry) => ({ slug: entry.slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const entry = findEntry((await params).slug);
+    if (!entry) return {};
+
+    return {
+        title: entry.name,
+        description: entry.description,
+        openGraph: { title: entry.name, description: entry.description },
+    };
+}
+
+export default async function TransitionPage({ params }: Props) {
+    const { slug } = await params;
+    const entry = findEntry(slug);
+    if (!entry) notFound();
+
+    const sources = await readTransitionSources(entry.pascalName);
+
+    return (
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:px-8">
+            <div className="hidden lg:block">
+                <LibrarySidebar current={entry.slug} />
+            </div>
+
+            <main className="min-w-0 space-y-12 outline-none">
+                <header className="space-y-3">
+                    <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-2">
+                            <p className="text-sm text-text-subtle">{categoryLabel(entry.category)}</p>
+                            <EngineTag engine={entry.engine} focusable />
+                        </div>
+                        <Button href="/transitions" variant="ghost" size="sm" className="lg:hidden">
+                            All transitions
+                        </Button>
+                    </div>
+                    <h1 className="text-4xl font-semibold tracking-tight text-text sm:text-5xl">{entry.name}</h1>
+                    <p className="max-w-2xl text-base leading-7 text-text-muted">{entry.description}</p>
+                </header>
+
+                <TransitionStudio slug={entry.slug} sources={sources} />
+
+                <RelatedTransitions slug={entry.slug} category={entry.category} />
+            </main>
+        </div>
+    );
+}

@@ -1,12 +1,12 @@
 {
   "name": "transition-system",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "TransMotionKit — copy-paste page transitions for Next.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "pnpm -r test",
+    "e2e": "pnpm --filter website e2e",
+    "verify:install": "node scripts/verify-install.mjs"
   },
-  "keywords": [],
   "author": "",
   "license": "ISC",
   "devEngines": {
@@ -17,5 +17,6 @@
     }
   },
   "packageManager": "pnpm@11.24.0",
-  "type": "module"
+  "type": "module",
+  "private": true
 }
