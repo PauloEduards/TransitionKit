@@ -44,7 +44,7 @@ const squareFill = defineTransition<SquareFillOptions>({
 
     defaults: {
         color: "#22D3EE",
-        squareSize: 160,
+        squareSize: 80,
         from: "start",
         exitMode: "reverse",
         duration: 1,

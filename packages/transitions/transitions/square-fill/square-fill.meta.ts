@@ -8,7 +8,7 @@ export default defineMeta({
     engine: "gsap",
     controls: [
         { key: "color", type: "color", label: "Color" },
-        { key: "squareSize", type: "number", label: "Square size (px)", min: 40, max: 320, step: 10 },
+        { key: "squareSize", type: "number", label: "Square size (px)", min: 20, max: 320, step: 10 },
         { key: "duration", type: "number", label: "Duration", min: 0.4, max: 2, step: 0.05 },
         {
             key: "from",
