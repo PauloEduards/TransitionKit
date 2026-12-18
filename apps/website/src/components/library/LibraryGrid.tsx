@@ -41,7 +41,7 @@ export function LibraryGrid() {
                                 aria-pressed={selected}
                                 onClick={() => setCategory(chip.value)}
                                 className={cx(
-                                    "rounded-pill border px-3.5 py-1.5 text-sm transition-colors duration-(--duration-fast)",
+                                    "rounded-control border px-3.5 py-1.5 text-sm transition-colors duration-(--duration-fast)",
                                     selected
                                         ? "border-accent/60 bg-accent/10 text-text"
                                         : "border-border text-text-muted hover:border-text-subtle hover:text-text",
@@ -61,7 +61,7 @@ export function LibraryGrid() {
                         onChange={(event) => setQuery(event.target.value)}
                         placeholder={library.search}
                         aria-label={library.search}
-                        className="h-10 w-full rounded-pill border border-border bg-surface/50 px-4 text-sm text-text outline-none placeholder:text-text-subtle focus:border-accent/60 sm:w-64"
+                        className="h-10 w-full rounded-card border border-border bg-surface/50 px-4 text-sm text-text outline-none placeholder:text-text-subtle focus:border-accent/60 sm:w-64"
                     />
                 </div>
             </div>

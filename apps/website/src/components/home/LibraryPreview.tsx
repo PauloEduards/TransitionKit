@@ -51,7 +51,7 @@ export function LibraryPreview() {
                             {home.libraryIntro}
                         </p>
                     </div>
-                    <span className="hidden items-center gap-2 rounded-full border border-accent/25 bg-accent/5 px-3 py-1 text-sm text-text-muted sm:inline-flex">
+                    <span className="hidden items-center gap-2 rounded-control border border-accent/25 bg-accent/5 px-3 py-1 text-sm text-text-muted sm:inline-flex">
                         <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
                         <span>
                             <span className="font-semibold tabular-nums text-text">{catalog.length}</span> {home.transitionsWord}

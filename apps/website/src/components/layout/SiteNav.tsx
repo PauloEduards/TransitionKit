@@ -6,7 +6,7 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
 
 const linkClass =
-    "rounded-pill px-2 py-1.5 text-sm sm:px-3 text-text-muted transition-colors duration-(--duration-fast) hover:bg-surface hover:text-text";
+    "rounded-control px-2 py-1.5 text-sm sm:px-3 text-text-muted transition-colors duration-(--duration-fast) hover:bg-surface hover:text-text";
 
 export async function SiteNav() {
     const { nav } = await getServerDictionary();
