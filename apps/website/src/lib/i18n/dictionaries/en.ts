@@ -25,6 +25,7 @@ export const en = {
         titleAfter: " devs.",
         intro: "Copy-paste transitions for Next.js. Tune every value here, then install the source with one command. It's yours to edit.",
         browse: "Browse library",
+        star: "Star on GitHub",
         playing: "Playing",
         customizeThis: "Customize this one",
         libraryHeading: "From the library",

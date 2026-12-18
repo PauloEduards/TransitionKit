@@ -26,6 +26,7 @@ export const pt: Dictionary = {
         titleAfter: ".",
         intro: "Transições para Next.js, prontas para copiar e colar. Ajuste cada valor aqui e instale o código-fonte com um comando. O código é seu: edite à vontade.",
         browse: "Explorar biblioteca",
+        star: "Estrela no GitHub",
         playing: "Reproduzindo",
         customizeThis: "Personalizar esta",
         libraryHeading: "Da biblioteca",
