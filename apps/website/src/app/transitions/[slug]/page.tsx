@@ -39,13 +39,14 @@ export default async function TransitionPage({ params }: Props) {
 
     const [sources, locale] = await Promise.all([readTransitionSources(entry.pascalName), getLocale()]);
 
+    // Sidebar against the left edge; the page centered in the space beside it.
     return (
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-6 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:px-8">
+        <div className="grid gap-10 px-4 py-6 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:px-8">
             <div className="hidden lg:block">
                 <LibrarySidebar current={entry.slug} />
             </div>
 
-            <main className="min-w-0 space-y-6 outline-none">
+            <main className="mx-auto w-full min-w-0 max-w-6xl space-y-6 outline-none">
                 <header className="space-y-1.5">
                     <div className="flex items-center justify-between gap-4">
                         <div className="flex items-center gap-2">

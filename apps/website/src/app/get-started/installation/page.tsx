@@ -50,11 +50,12 @@ export default async function InstallationPage() {
     const sections = sectionIds.map((id) => ({ id, title: copy.sectionTitles[id] }));
     const t = copy.sectionTitles;
 
+    // Sidebar against the left edge; the guide centered in the space beside it.
     return (
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[200px_minmax(0,1fr)] lg:px-8">
+        <div className="grid gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[200px_minmax(0,1fr)] lg:px-8">
             <OnThisPage sections={sections} label={copy.onThisPage} />
 
-            <main className="min-w-0 max-w-3xl space-y-10 outline-none">
+            <main className="mx-auto w-full min-w-0 max-w-3xl space-y-10 outline-none">
                 <header className="space-y-3">
                     <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">{copy.title}</h1>
                     <p className="text-sm leading-6 text-text-muted">{copy.intro}</p>
