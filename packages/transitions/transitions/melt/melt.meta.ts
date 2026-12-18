@@ -5,7 +5,7 @@ export default defineMeta({
     slug: "melt",
     name: "Melt",
     category: "organic",
-    description: "Paint melts down from the top in a sagging, dripping front until the screen is flooded, then runs off the bottom.",
+    description: "Paint drips down from the top, then runs off the bottom.",
     engine: "webgl",
     controls: SHADER_CONTROLS,
     previewOptions: SHADER_PREVIEW,

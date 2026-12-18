@@ -5,7 +5,7 @@ export default defineMeta({
     slug: "ink",
     name: "Ink",
     category: "organic",
-    description: "Ink blooms from the click in turbulent, marbled swirls until the page is soaked, then clears from the same spot.",
+    description: "Marbled ink blooms from the click, then clears back to it.",
     engine: "webgl",
     controls: SHADER_CONTROLS,
     previewOptions: SHADER_PREVIEW,

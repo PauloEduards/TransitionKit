@@ -4,7 +4,7 @@ export default defineMeta({
     slug: "circle",
     name: "Circle",
     category: "shape",
-    description: "Disks swell from the center one after another, then a circular mask opens through them and reveals the page.",
+    description: "Circles grow from the center, then a circular mask reveals the page.",
     engine: "gsap",
     controls: [
         { key: "colors.0", type: "color", label: "Color 1" },

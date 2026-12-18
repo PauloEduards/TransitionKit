@@ -4,7 +4,7 @@ export default defineMeta({
     slug: "square-fill",
     name: "Square Fill",
     category: "grid",
-    description: "A grid of squares pops in as a wave across the screen, then dissolves from the opposite corner.",
+    description: "Squares pop in as a wave, then dissolve from the opposite corner.",
     engine: "gsap",
     controls: [
         { key: "color", type: "color", label: "Color" },
@@ -17,7 +17,7 @@ export default defineMeta({
             max: 320,
             step: 10,
             inputMin: 20,
-            hint: "Below 60px the grid grows to thousands of squares and performance drops a lot, especially on phones. Type a smaller value only if you really need it.",
+            hint: "Below 60px: thousands of squares, slower on phones.",
         },
         { key: "duration", type: "number", label: "Duration", min: 0.4, max: 2, step: 0.05 },
         {

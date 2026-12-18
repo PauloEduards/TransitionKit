@@ -4,7 +4,7 @@ export default defineMeta({
     slug: "diagonal-wipe",
     name: "Diagonal Wipe",
     category: "wipe",
-    description: "Three angled bands sweep in one after another, then the stack slices away along the same angle.",
+    description: "Three angled bands sweep in, then slice away at the same angle.",
     engine: "gsap",
     controls: [
         { key: "colors.0", type: "color", label: "Color 1" },
