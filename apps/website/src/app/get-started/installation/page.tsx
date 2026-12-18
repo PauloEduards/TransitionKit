@@ -57,7 +57,7 @@ export default async function InstallationPage() {
             <main className="min-w-0 max-w-3xl space-y-10 outline-none">
                 <header className="space-y-3">
                     <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">{copy.title}</h1>
-                    <p className="text-base leading-7 text-text-muted">{copy.intro}</p>
+                    <p className="text-sm leading-6 text-text-muted">{copy.intro}</p>
                 </header>
 
                 <DocSection id="requirements" title={t.requirements}>
@@ -82,7 +82,7 @@ export default async function InstallationPage() {
 
                 <DocSection id="options" title={t.options}>
                     <div className="overflow-x-auto rounded-card border border-border">
-                        <table className="w-full text-left text-sm">
+                        <table className="w-full text-left text-[13px] leading-5">
                             <thead className="bg-surface/60 text-text">
                                 <tr>
                                     <th scope="col" className="px-4 py-3 font-medium">{copy.table.prop}</th>
