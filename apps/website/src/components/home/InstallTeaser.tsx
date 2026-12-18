@@ -14,7 +14,7 @@ export async function InstallTeaser() {
 
     return (
         <section aria-labelledby="install-heading" className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-            <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
                 <div className="space-y-5">
                     <h2 id="install-heading" className="text-2xl font-semibold tracking-tight text-text sm:text-3xl">
                         <LocaleText locale={locale} block render={(d) => d.home.installHeading} />
