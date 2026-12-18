@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type MouseEvent } from "react";
+import { useMemo, useRef, useState, type MouseEvent } from "react";
 
 import { CodePanel } from "@/components/studio/CodePanel";
 import { CustomizePanel } from "@/components/studio/CustomizePanel";
@@ -12,6 +12,8 @@ import { useInView } from "@/components/studio/useInView";
 import { Button } from "@/components/ui/Button";
 import { tabIds, Tabs } from "@/components/ui/Tabs";
 import { findEntry, previewDefaults } from "@/lib/catalog";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { localizeControls } from "@/lib/i18n/transitionCopy";
 
 type View = "preview" | "code";
 
@@ -32,6 +34,8 @@ export function TransitionStudio({ slug, sources }: { slug: string; sources: { T
     const stageRef = useRef<HTMLDivElement>(null);
     const visible = useInView(stageRef, 0.2);
     const { paused } = usePlayback();
+    const locale = useLocale();
+    const controls = useMemo(() => (entry ? localizeControls(entry.controls, locale) : []), [entry, locale]);
 
     if (!entry) return null;
 
@@ -102,7 +106,7 @@ export function TransitionStudio({ slug, sources }: { slug: string; sources: { T
                         <div className="space-y-3">
                             <h2 className="text-lg font-semibold text-text">Customize</h2>
                             <CustomizePanel
-                                controls={entry.controls}
+                                controls={controls}
                                 values={options}
                                 defaults={entry.defaults}
                                 onChange={setOptions}

@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { PlaybackToggle } from "@/components/studio/PlaybackToggle";
 import { catalog, categories, categoryLabel } from "@/lib/catalog";
 import { cx } from "@/lib/cx";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { entryDescription } from "@/lib/i18n/transitionCopy";
 import { TransitionCard } from "./TransitionCard";
 
 const ALL = "all";
@@ -12,15 +14,16 @@ const ALL = "all";
 export function LibraryGrid() {
     const [category, setCategory] = useState(ALL);
     const [query, setQuery] = useState("");
+    const locale = useLocale();
 
     const results = useMemo(() => {
         const q = query.trim().toLowerCase();
         return catalog.filter(
             (entry) =>
                 (category === ALL || entry.category === category) &&
-                (!q || entry.name.toLowerCase().includes(q) || entry.description.toLowerCase().includes(q)),
+                (!q || entry.name.toLowerCase().includes(q) || entryDescription(entry, locale).toLowerCase().includes(q)),
         );
-    }, [category, query]);
+    }, [category, query, locale]);
 
     const chips = [{ value: ALL, label: "All" }, ...categories.map((c) => ({ value: c, label: categoryLabel(c) }))];
 

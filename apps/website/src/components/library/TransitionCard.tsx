@@ -6,6 +6,8 @@ import type { CatalogEntry } from "@transmotionkit/transitions/meta/catalog";
 import { PreviewStage } from "@/components/studio/PreviewStage";
 import { categoryLabel, previewDefaults } from "@/lib/catalog";
 import { usePlayback } from "@/components/studio/playback";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { entryDescription } from "@/lib/i18n/transitionCopy";
 import { EngineTag } from "./EngineTag";
 import { EntryLink } from "./EntryLink";
 import { usePreviewBudget } from "./usePreviewBudget";
@@ -19,6 +21,7 @@ type Props = {
 export function TransitionCard({ entry, heading: Heading = "h2" }: Props) {
     const ref = useRef<HTMLDivElement>(null);
     const engineInfoId = useId();
+    const locale = useLocale();
     const granted = usePreviewBudget(entry.slug, ref);
     const { paused } = usePlayback();
     const animate = granted && !paused;
@@ -43,7 +46,7 @@ export function TransitionCard({ entry, heading: Heading = "h2" }: Props) {
                         <EngineTag engine={entry.engine} descriptionId={engineInfoId} align="end" />
                     </span>
                 </div>
-                <p className="mt-1 line-clamp-2 text-sm leading-6 text-text-muted">{entry.description}</p>
+                <p className="mt-1 line-clamp-2 text-sm leading-6 text-text-muted">{entryDescription(entry, locale)}</p>
             </EntryLink>
         </div>
     );

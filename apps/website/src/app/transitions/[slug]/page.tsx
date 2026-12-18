@@ -6,6 +6,8 @@ import { LibrarySidebar } from "@/components/library/LibrarySidebar";
 import { RelatedTransitions } from "@/components/library/RelatedTransitions";
 import { Button } from "@/components/ui/Button";
 import { catalog, categoryLabel, findEntry } from "@/lib/catalog";
+import { getLocale } from "@/lib/i18n/getLocale";
+import { entryDescription } from "@/lib/i18n/transitionCopy";
 import { readTransitionSources } from "@/lib/sources";
 import { TransitionStudio } from "./TransitionStudio";
 
@@ -21,10 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const entry = findEntry((await params).slug);
     if (!entry) return {};
 
+    const description = entryDescription(entry, await getLocale());
     return {
         title: entry.name,
-        description: entry.description,
-        openGraph: { title: entry.name, description: entry.description },
+        description,
+        openGraph: { title: entry.name, description },
     };
 }
 
@@ -33,7 +36,7 @@ export default async function TransitionPage({ params }: Props) {
     const entry = findEntry(slug);
     if (!entry) notFound();
 
-    const sources = await readTransitionSources(entry.pascalName);
+    const [sources, locale] = await Promise.all([readTransitionSources(entry.pascalName), getLocale()]);
 
     return (
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-6 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:px-8">
@@ -53,7 +56,7 @@ export default async function TransitionPage({ params }: Props) {
                         </Button>
                     </div>
                     <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">{entry.name}</h1>
-                    <p className="max-w-2xl text-sm leading-6 text-text-muted">{entry.description}</p>
+                    <p className="max-w-2xl text-sm leading-6 text-text-muted">{entryDescription(entry, locale)}</p>
                 </header>
 
                 <TransitionStudio slug={entry.slug} sources={sources} />
