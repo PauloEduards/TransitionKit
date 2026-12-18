@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 
 import { DocSection } from "@/components/docs/DocSection";
 import { OnThisPage } from "@/components/docs/OnThisPage";
 import { CodeBlock } from "@/components/ui/CodeBlock";
+import { htmlLang, locales } from "@/lib/i18n/config";
 import { getLocale } from "@/lib/i18n/getLocale";
+import { Reserve } from "@/lib/i18n/LocaleText";
 import { SITE } from "@/lib/site";
-import { installationCopy, sectionIds, type ProviderProp } from "./copy";
+import { installationCopy, sectionIds, type InstallationCopy, type ProviderProp } from "./copy";
 
 export async function generateMetadata(): Promise<Metadata> {
     const copy = installationCopy[await getLocale()];
@@ -46,7 +49,25 @@ const providerOptions: [ProviderProp, string][] = [
 ];
 
 export default async function InstallationPage() {
-    const copy = installationCopy[await getLocale()];
+    const locale = await getLocale();
+    const copy = installationCopy[locale];
+    // Every text takes the room of its longest translation, so nothing on the
+    // page moves when the language changes.
+    const stable = (pick: (c: InstallationCopy) => string) => (
+        <Reserve
+            active={locale}
+            variants={locales.map((id) => ({ id, lang: htmlLang[id], content: pick(installationCopy[id]) }))}
+        />
+    );
+    const prose = (pick: (c: InstallationCopy) => ReactNode) => (
+        <Reserve
+            as="div"
+            block
+            itemClassName="space-y-2"
+            active={locale}
+            variants={locales.map((id) => ({ id, lang: htmlLang[id], content: pick(installationCopy[id]) }))}
+        />
+    );
     const sections = sectionIds.map((id) => ({ id, title: copy.sectionTitles[id] }));
     const t = copy.sectionTitles;
 
@@ -58,26 +79,26 @@ export default async function InstallationPage() {
             <main className="mx-auto w-full min-w-0 max-w-2xl space-y-10 outline-none">
                 <header className="space-y-3">
                     <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">{copy.title}</h1>
-                    <p className="text-sm leading-6 text-text-muted">{copy.intro}</p>
+                    <p className="text-sm leading-6 text-text-muted">{stable((c) => c.intro)}</p>
                 </header>
 
                 <DocSection id="requirements" title={t.requirements}>
-                    {copy.requirements}
+                    {prose((c) => c.requirements)}
                 </DocSection>
 
                 <DocSection id="install" title={t.install}>
-                    {copy.install.before}
+                    {prose((c) => c.install.before)}
                     <CodeBlock title="Terminal" code={`npx shadcn@latest add ${SITE.url}/r/Draw-TS.json`} />
-                    {copy.install.after}
+                    {prose((c) => c.install.after)}
                 </DocSection>
 
                 <DocSection id="provider" title={t.provider}>
-                    {copy.provider}
+                    {prose((c) => c.provider)}
                     <CodeBlock title="app/layout.tsx" code={layoutCode} />
                 </DocSection>
 
                 <DocSection id="links" title={t.links}>
-                    {copy.links}
+                    {prose((c) => c.links)}
                     <CodeBlock title="page.tsx" code={linkCode} />
                 </DocSection>
 
@@ -86,9 +107,9 @@ export default async function InstallationPage() {
                         <table className="w-full text-left text-[13px] leading-5">
                             <thead className="bg-surface/60 text-text">
                                 <tr>
-                                    <th scope="col" className="px-4 py-3 font-medium">{copy.table.prop}</th>
-                                    <th scope="col" className="px-4 py-3 font-medium">{copy.table.default}</th>
-                                    <th scope="col" className="px-4 py-3 font-medium">{copy.table.description}</th>
+                                    <th scope="col" className="px-4 py-3 font-medium">{stable((c) => c.table.prop)}</th>
+                                    <th scope="col" className="px-4 py-3 font-medium">{stable((c) => c.table.default)}</th>
+                                    <th scope="col" className="px-4 py-3 font-medium">{stable((c) => c.table.description)}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border">
@@ -96,7 +117,7 @@ export default async function InstallationPage() {
                                     <tr key={prop}>
                                         <td className="px-4 py-3 font-mono text-text">{prop}</td>
                                         <td className="px-4 py-3 font-mono text-text-muted">{fallback}</td>
-                                        <td className="px-4 py-3">{copy.providerOptions[prop]}</td>
+                                        <td className="px-4 py-3">{stable((c) => c.providerOptions[prop])}</td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -105,15 +126,15 @@ export default async function InstallationPage() {
                 </DocSection>
 
                 <DocSection id="performance" title={t.performance}>
-                    {copy.performance}
+                    {prose((c) => c.performance)}
                 </DocSection>
 
                 <DocSection id="webgl" title={t.webgl}>
-                    {copy.webgl}
+                    {prose((c) => c.webgl)}
                 </DocSection>
 
                 <DocSection id="manual" title={t.manual}>
-                    {copy.manual}
+                    {prose((c) => c.manual)}
                 </DocSection>
             </main>
         </div>

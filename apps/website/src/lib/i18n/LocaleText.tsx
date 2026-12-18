@@ -17,6 +17,8 @@ type ReserveProps = {
     className?: string;
     /** Classes for each variant, e.g. a line clamp. */
     itemClassName?: string;
+    /** `div` for block content (paragraphs, lists); `span` (default) inside text. */
+    as?: "span" | "div";
 };
 
 /**
@@ -25,9 +27,17 @@ type ReserveProps = {
  * active one changes. Hidden variants stay out of the accessibility tree, of
  * find-in-page (visibility: hidden) and of search snippets.
  */
-export function Reserve({ variants, active, block = false, align = "start", className, itemClassName }: ReserveProps) {
+export function Reserve({
+    variants,
+    active,
+    block = false,
+    align = "start",
+    className,
+    itemClassName,
+    as: Tag = "span",
+}: ReserveProps) {
     return (
-        <span
+        <Tag
             className={cx(
                 block ? "grid" : "inline-grid",
                 align === "center" && "justify-items-center text-center",
@@ -37,7 +47,7 @@ export function Reserve({ variants, active, block = false, align = "start", clas
             {variants.map((variant) => {
                 const shown = variant.id === active;
                 return (
-                    <span
+                    <Tag
                         key={variant.id}
                         lang={variant.lang}
                         aria-hidden={shown ? undefined : true}
@@ -45,10 +55,10 @@ export function Reserve({ variants, active, block = false, align = "start", clas
                         className={cx("col-start-1 row-start-1", !shown && "invisible", itemClassName)}
                     >
                         {variant.content}
-                    </span>
+                    </Tag>
                 );
             })}
-        </span>
+        </Tag>
     );
 }
 
