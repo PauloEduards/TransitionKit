@@ -254,7 +254,7 @@ const pt: InstallationCopy = {
             </p>
             <p>
                 Com <code>fill: &quot;image&quot;</code>, sirva a foto da mesma origem do seu site ou com cabeçalhos
-                CORS. Se ela não carregar, a transição toca nas cores dela.
+                CORS. Se ela não carregar, a transição usa as cores definidas.
             </p>
         </>
     ),

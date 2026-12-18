@@ -57,7 +57,7 @@ export const ptControlText: Record<string, string> = {
     "Start from": "Começar por",
     Vertical: "Vertical",
     "Below 60px the grid grows to thousands of squares and performance drops a lot, especially on phones. Type a smaller value only if you really need it.":
-        "Abaixo de 60px a grade passa de milhares de quadrados e o desempenho cai muito, principalmente em celulares. Digite um valor menor só se realmente precisar.",
+        "Abaixo de 60px a grade passa a ter milhares de quadrados e o desempenho cai muito, principalmente em celulares. Digite um valor menor só se realmente precisar.",
 };
 
 const ptText = (text: string) => ptControlText[text] ?? text;
