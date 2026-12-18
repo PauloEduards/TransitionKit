@@ -55,7 +55,7 @@ export default async function InstallationPage() {
         <div className="grid gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[200px_minmax(0,1fr)] lg:px-8">
             <OnThisPage sections={sections} label={copy.onThisPage} />
 
-            <main className="mx-auto w-full min-w-0 max-w-3xl space-y-10 outline-none">
+            <main className="mx-auto w-full min-w-0 max-w-2xl space-y-10 outline-none">
                 <header className="space-y-3">
                     <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">{copy.title}</h1>
                     <p className="text-sm leading-6 text-text-muted">{copy.intro}</p>
