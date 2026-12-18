@@ -13,11 +13,7 @@ function StarIcon() {
     );
 }
 
-/**
- * On desktop the hero fills the screen under the header, with the columns of a
- * transition page: a 220px text column where the sidebar sits there, so the
- * stage comes out the same size as the studio's.
- */
+/** Title and call to action in one row, the live stage under them. */
 export async function Hero() {
     const locale = await getLocale();
 
@@ -25,14 +21,14 @@ export async function Hero() {
         <section className="relative isolate overflow-hidden">
             <div
                 aria-hidden="true"
-                className="absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_70%_60%_at_60%_40%,black,transparent)]"
+                className="absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,black,transparent)]"
             >
                 <DotGrid />
             </div>
 
-            <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 pb-24 pt-16 sm:px-6 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:py-10">
-                <div className="space-y-8 lg:space-y-6">
-                    <h1 className="text-[clamp(2.75rem,6vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-text lg:text-4xl lg:leading-[1.08]">
+            <div className="mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 lg:px-8 lg:pb-24">
+                <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end lg:gap-16">
+                    <h1 className="text-[clamp(2.75rem,6vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-text">
                         <LocaleText
                             locale={locale}
                             block
@@ -45,22 +41,26 @@ export async function Hero() {
                             )}
                         />
                     </h1>
-                    <p className="max-w-md text-base leading-7 text-text-muted lg:text-sm lg:leading-6">
-                        <LocaleText locale={locale} block render={(d) => d.home.intro} />
-                    </p>
 
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
-                        <Button href="/transitions">
-                            <LocaleText locale={locale} align="center" render={(d) => d.home.browse} />
-                        </Button>
-                        <Button href={SITE.github} variant="secondary">
-                            <StarIcon />
-                            <LocaleText locale={locale} render={(d) => d.home.star} />
-                        </Button>
+                    <div className="space-y-6">
+                        <p className="max-w-md text-[15px] leading-6 text-text-muted">
+                            <LocaleText locale={locale} block render={(d) => d.home.intro} />
+                        </p>
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                            <Button href="/transitions">
+                                <LocaleText locale={locale} align="center" render={(d) => d.home.browse} />
+                            </Button>
+                            <Button href={SITE.github} variant="secondary">
+                                <StarIcon />
+                                <LocaleText locale={locale} render={(d) => d.home.star} />
+                            </Button>
+                        </div>
                     </div>
                 </div>
 
-                <HeroShowcase />
+                <div className="mt-12 lg:mt-14">
+                    <HeroShowcase />
+                </div>
             </div>
         </section>
     );

@@ -13,7 +13,7 @@ import { LocaleText } from "@/lib/i18n/LocaleText";
 
 /**
  * Live stage that plays every transition in turn — only while on screen and not paused.
- * On desktop it takes the studio stage's width cap and square corners.
+ * On desktop it is sized so the title row and the stage fit one screen, with square corners.
  */
 export function HeroShowcase() {
     const ref = useRef<HTMLElement>(null);
@@ -25,7 +25,7 @@ export function HeroShowcase() {
     const next = useCallback(() => setIndex((i) => i + 1), []);
 
     return (
-        <figure ref={ref} className="w-full space-y-3 lg:ml-auto lg:max-w-[max(32rem,calc((100dvh-19rem)*16/9))]">
+        <figure ref={ref} className="mx-auto w-full space-y-3 lg:max-w-[max(36rem,calc((100dvh-23rem)*16/9))]">
             <PreviewStage
                 entry={entry}
                 options={entry.defaults}
