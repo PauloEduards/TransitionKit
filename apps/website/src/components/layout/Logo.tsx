@@ -13,7 +13,8 @@ function Monogram({ className }: { className?: string }) {
     );
 }
 
-export async function Logo() {
+/** `compact`: on phones only the monogram shows; the link keeps its accessible name. */
+export async function Logo({ compact = false }: { compact?: boolean }) {
     const { nav } = await getServerDictionary();
 
     return (
@@ -23,7 +24,7 @@ export async function Logo() {
             aria-label={nav.homeLabel(SITE.name)}
         >
             <Monogram className="h-3.5 w-auto" />
-            <span>
+            <span className={compact ? "hidden sm:inline" : undefined}>
                 {SITE.name}
                 <span className="text-accent">.</span>
             </span>

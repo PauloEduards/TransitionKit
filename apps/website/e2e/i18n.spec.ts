@@ -48,3 +48,19 @@ test("switching language on a transition page keeps customized values", async ({
     await expect(page.getByRole("heading", { level: 2, name: "Personalizar" })).toBeVisible();
     await expect(page.getByRole("slider").first()).toHaveValue("1.5");
 });
+
+for (const locale of ["en-US", "pt-BR"]) {
+    test(`header fits a 320px phone without sideways scroll (${locale})`, async ({ browser }) => {
+        const context = await browser.newContext({ locale, viewport: { width: 320, height: 640 } });
+        const page = await context.newPage();
+
+        await page.goto("/");
+
+        const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+        expect(scrollWidth).toBeLessThanOrEqual(320);
+        await expect(page.getByRole("button", { name: "Português" })).toBeInViewport();
+        await expect(page.getByRole("navigation", { name: /Main|Principal/ }).getByRole("link").last()).toBeInViewport();
+
+        await context.close();
+    });
+}

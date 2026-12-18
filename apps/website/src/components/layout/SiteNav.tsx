@@ -6,7 +6,7 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
 
 const linkClass =
-    "rounded-pill px-3 py-1.5 text-sm text-text-muted transition-colors duration-(--duration-fast) hover:bg-surface hover:text-text";
+    "rounded-pill px-2 py-1.5 text-sm sm:px-3 text-text-muted transition-colors duration-(--duration-fast) hover:bg-surface hover:text-text";
 
 export async function SiteNav() {
     const { nav } = await getServerDictionary();
@@ -21,16 +21,17 @@ export async function SiteNav() {
                 aria-label={nav.mainLabel}
                 className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
             >
-                <Logo />
+                <Logo compact />
 
                 <div className="flex items-center gap-1">
-                    <LanguageSwitcher className="mr-2" />
+                    <LanguageSwitcher className="mr-1 sm:mr-2" />
                     {links.map((link) => (
                         <TransitionLink key={link.href} href={link.href} className={linkClass}>
                             {link.label}
                         </TransitionLink>
                     ))}
-                    <a href={SITE.github} target="_blank" rel="noreferrer" className={linkClass}>
+                    {/* On phones GitHub lives in the footer only, so the header fits. */}
+                    <a href={SITE.github} target="_blank" rel="noreferrer" className={`hidden sm:inline ${linkClass}`}>
                         {nav.github}
                     </a>
                 </div>
