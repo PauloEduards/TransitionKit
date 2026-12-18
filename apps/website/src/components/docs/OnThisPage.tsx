@@ -31,7 +31,7 @@ function currentSection(sections: Section[]): string {
 }
 
 /** "On this page" list that highlights the section being read. */
-export function OnThisPage({ sections }: { sections: Section[] }) {
+export function OnThisPage({ sections, label }: { sections: Section[]; label: string }) {
     const [active, setActive] = useState(sections[0]?.id);
 
     useEffect(() => {
@@ -57,9 +57,9 @@ export function OnThisPage({ sections }: { sections: Section[] }) {
     }, [sections]);
 
     return (
-        <nav aria-label="On this page" className="hidden lg:block">
+        <nav aria-label={label} className="hidden lg:block">
             <div className="sticky top-24">
-                <p className="mb-3 text-xs font-medium text-text-subtle">On this page</p>
+                <p className="mb-3 text-xs font-medium text-text-subtle">{label}</p>
                 <ul className="border-l border-border text-sm">
                     {sections.map((section) => {
                         const current = section.id === active;
