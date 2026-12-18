@@ -1,18 +1,14 @@
-import { TransitionLink } from "@transmotionkit/transitions/runtime/TransitionLink";
-
 import { getServerDictionary } from "@/lib/i18n/getLocale";
 import { SITE } from "@/lib/site";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
-
-const linkClass =
-    "rounded-control px-2 py-1.5 text-sm sm:px-3 text-text-muted transition-colors duration-(--duration-fast) hover:bg-surface hover:text-text";
+import { navLinkClass, NavLinks } from "./NavLinks";
 
 export async function SiteNav() {
     const { nav } = await getServerDictionary();
     const links = [
         { href: "/transitions", label: nav.library },
-        { href: "/get-started/installation", label: nav.installation },
+        { href: "/get-started/installation", label: nav.installation, section: "/get-started" },
     ];
 
     return (
@@ -25,13 +21,14 @@ export async function SiteNav() {
 
                 <div className="flex items-center gap-1">
                     <LanguageSwitcher className="mr-1 sm:mr-2" />
-                    {links.map((link) => (
-                        <TransitionLink key={link.href} href={link.href} className={linkClass}>
-                            {link.label}
-                        </TransitionLink>
-                    ))}
+                    <NavLinks items={links} />
                     {/* On phones GitHub lives in the footer only, so the header fits. */}
-                    <a href={SITE.github} target="_blank" rel="noreferrer" className={`hidden sm:inline ${linkClass}`}>
+                    <a
+                        href={SITE.github}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`hidden text-text-muted hover:bg-surface hover:text-text sm:inline ${navLinkClass}`}
+                    >
                         {nav.github}
                     </a>
                 </div>
