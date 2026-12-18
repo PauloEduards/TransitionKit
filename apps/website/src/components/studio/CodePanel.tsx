@@ -30,8 +30,8 @@ function Section({ title, description, children }: { title: string; description?
     return (
         <section className="space-y-3">
             <div>
-                <h3 className="text-base font-semibold text-text">{title}</h3>
-                {description && <p className="mt-1 text-sm text-text-muted">{description}</p>}
+                <h3 className="text-sm font-semibold text-text">{title}</h3>
+                {description && <p className="mt-1 text-[13px] leading-5 text-text-muted">{description}</p>}
             </div>
             {children}
         </section>
@@ -54,7 +54,7 @@ export function CodePanel({ entry, options, sources }: Props) {
 
             <Section title={code.useIt} description={code.useItDescription}>
                 <CodeBlock title={`page.${ext}`} code={buildUsageSnippet(entry, options)} />
-                <p className="text-sm text-text-muted">
+                <p className="text-[13px] leading-5 text-text-muted">
                     {code.wrapBefore}
                     <code className="font-mono text-text">TransitionProvider</code>
                     {code.wrapAfter}

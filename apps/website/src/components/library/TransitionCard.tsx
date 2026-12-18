@@ -58,7 +58,7 @@ export function TransitionCard({ entry, heading: Heading = "h2" }: Props) {
                         <EngineTag engine={entry.engine} descriptionId={engineInfoId} align="end" />
                     </span>
                 </div>
-                <p className="mt-1 line-clamp-2 text-sm leading-6 text-text-muted">{entryDescription(entry, locale)}</p>
+                <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-text-muted">{entryDescription(entry, locale)}</p>
             </EntryLink>
         </div>
     );

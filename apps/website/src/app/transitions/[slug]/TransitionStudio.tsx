@@ -105,7 +105,7 @@ export function TransitionStudio({ slug, sources }: { slug: string; sources: { T
                         </div>
 
                         <div className="space-y-3">
-                            <h2 className="text-lg font-semibold text-text">{studio.customize}</h2>
+                            <h2 className="text-base font-semibold text-text">{studio.customize}</h2>
                             <CustomizePanel
                                 controls={controls}
                                 values={options}

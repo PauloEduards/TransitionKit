@@ -44,10 +44,10 @@ export function LibraryPreview() {
             <div className="border-t border-border/60 pt-14">
                 <div className="flex items-end justify-between gap-4">
                     <div className="space-y-2">
-                        <h2 id="library-heading" className="text-2xl font-semibold tracking-tight text-text">
+                        <h2 id="library-heading" className="text-xl font-semibold tracking-tight text-text">
                             {home.libraryHeading}
                         </h2>
-                        <p className="text-sm text-text-muted">
+                        <p className="text-[13px] leading-5 text-text-muted">
                             {home.libraryIntro}
                         </p>
                     </div>

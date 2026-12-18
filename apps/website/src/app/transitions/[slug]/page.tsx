@@ -57,7 +57,7 @@ export default async function TransitionPage({ params }: Props) {
                         </Button>
                     </div>
                     <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">{entry.name}</h1>
-                    <p className="max-w-2xl text-sm leading-6 text-text-muted">{entryDescription(entry, locale)}</p>
+                    <p className="max-w-2xl text-[13px] leading-5 text-text-muted">{entryDescription(entry, locale)}</p>
                 </header>
 
                 <TransitionStudio slug={entry.slug} sources={sources} />

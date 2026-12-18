@@ -16,7 +16,7 @@ export async function RelatedTransitions({ slug, category }: { slug: string; cat
 
     return (
         <section aria-labelledby="related-heading" className="space-y-4">
-            <h2 id="related-heading" className="text-lg font-semibold text-text">
+            <h2 id="related-heading" className="text-base font-semibold text-text">
                 {sameCategory.length ? library.moreIn(categoryLabel(category)) : library.more}
             </h2>
             <ul className="grid gap-3 sm:grid-cols-3">
@@ -27,7 +27,7 @@ export async function RelatedTransitions({ slug, category }: { slug: string; cat
                             className="block h-full rounded-card border border-border p-4 transition-colors duration-(--duration-fast) hover:border-text-subtle hover:bg-surface/50"
                         >
                             <span className="block font-medium text-text">{entry.name}</span>
-                            <span className="mt-1 line-clamp-2 block text-sm text-text-muted">{entryDescription(entry, locale)}</span>
+                            <span className="mt-1 line-clamp-2 block text-[13px] leading-5 text-text-muted">{entryDescription(entry, locale)}</span>
                         </EntryLink>
                     </li>
                 ))}
