@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { TransitionLink } from "@transmotionkit/transitions/runtime/TransitionLink";
 
 import { DocSection } from "@/components/docs/DocSection";
+import { OnThisPage } from "@/components/docs/OnThisPage";
 import { CodeBlock } from "@/components/ui/CodeBlock";
 import { SITE } from "@/lib/site";
 
@@ -55,30 +56,20 @@ const providerOptions = [
 
 export default function InstallationPage() {
     return (
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[200px_minmax(0,1fr)] lg:px-8">
-            <nav aria-label="On this page" className="hidden lg:block">
-                <ul className="sticky top-24 space-y-2 text-sm">
-                    {sections.map((section) => (
-                        <li key={section.id}>
-                            <a href={`#${section.id}`} className="text-text-muted transition-colors hover:text-text">
-                                {section.title}
-                            </a>
-                        </li>
-                    ))}
-                </ul>
-            </nav>
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[200px_minmax(0,1fr)] lg:px-8">
+            <OnThisPage sections={sections} />
 
-            <main className="min-w-0 max-w-3xl space-y-14 outline-none">
+            <main className="min-w-0 max-w-3xl space-y-10 outline-none">
                 <header className="space-y-3">
-                    <h1 className="text-4xl font-semibold tracking-tight text-text sm:text-5xl">Installation</h1>
-                    <p className="text-lg leading-8 text-text-muted">
+                    <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">Installation</h1>
+                    <p className="text-base leading-7 text-text-muted">
                         TransMotionKit copies transitions into your project as source files. Set it up once, then add
                         transitions whenever you need them.
                     </p>
                 </header>
 
                 <DocSection id="requirements" title="Requirements">
-                    <ul className="list-disc space-y-1 pl-5">
+                    <ul className="list-disc space-y-0.5 pl-5">
                         <li>Next.js with the App Router</li>
                         <li>React 19</li>
                         <li>

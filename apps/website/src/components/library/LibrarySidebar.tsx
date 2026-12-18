@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { TransitionLink } from "@transmotionkit/transitions/runtime/TransitionLink";
 
 import { catalog, categories, categoryLabel } from "@/lib/catalog";
 import { cx } from "@/lib/cx";
+import { EntryLink } from "./EntryLink";
 
 export function LibrarySidebar({ current }: { current: string }) {
     const [query, setQuery] = useState("");
@@ -45,8 +45,8 @@ export function LibrarySidebar({ current }: { current: string }) {
                                 const active = entry.slug === current;
                                 return (
                                     <li key={entry.slug}>
-                                        <TransitionLink
-                                            href={`/transitions/${entry.slug}`}
+                                        <EntryLink
+                                            slug={entry.slug}
                                             aria-current={active ? "page" : undefined}
                                             className={cx(
                                                 "flex items-center gap-2.5 rounded-control px-2 py-1.5 text-sm transition-colors duration-(--duration-fast)",
@@ -60,7 +60,7 @@ export function LibrarySidebar({ current }: { current: string }) {
                                                 className={cx("h-1.5 w-1.5 shrink-0 rounded-pill", active ? "bg-accent" : "bg-border")}
                                             />
                                             {entry.name}
-                                        </TransitionLink>
+                                        </EntryLink>
                                     </li>
                                 );
                             })}

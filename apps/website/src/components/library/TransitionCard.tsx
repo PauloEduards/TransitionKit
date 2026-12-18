@@ -2,15 +2,21 @@
 
 import { useId, useRef } from "react";
 import type { CatalogEntry } from "@transmotionkit/transitions/meta/catalog";
-import { TransitionLink } from "@transmotionkit/transitions/runtime/TransitionLink";
 
 import { PreviewStage } from "@/components/studio/PreviewStage";
 import { categoryLabel, previewDefaults } from "@/lib/catalog";
 import { usePlayback } from "@/components/studio/playback";
 import { EngineTag } from "./EngineTag";
+import { EntryLink } from "./EntryLink";
 import { usePreviewBudget } from "./usePreviewBudget";
 
-export function TransitionCard({ entry }: { entry: CatalogEntry }) {
+type Props = {
+    entry: CatalogEntry;
+    /** Heading level for the card title; h3 when the card sits under a section h2. */
+    heading?: "h2" | "h3";
+};
+
+export function TransitionCard({ entry, heading: Heading = "h2" }: Props) {
     const ref = useRef<HTMLDivElement>(null);
     const engineInfoId = useId();
     const granted = usePreviewBudget(entry.slug, ref);
@@ -19,8 +25,8 @@ export function TransitionCard({ entry }: { entry: CatalogEntry }) {
 
     return (
         <div ref={ref}>
-            <TransitionLink
-                href={`/transitions/${entry.slug}`}
+            <EntryLink
+                slug={entry.slug}
                 className="group block rounded-card focus-visible:outline-offset-4"
                 aria-describedby={engineInfoId}
             >
@@ -30,15 +36,15 @@ export function TransitionCard({ entry }: { entry: CatalogEntry }) {
                     autoplay={animate}
                     className="transition-colors duration-(--duration-base) group-hover:border-text-subtle"
                 />
-                <div className="mt-4 flex items-baseline justify-between gap-4">
-                    <h2 className="font-semibold text-text">{entry.name}</h2>
+                <div className="mt-3 flex items-baseline justify-between gap-4">
+                    <Heading className="font-semibold text-text">{entry.name}</Heading>
                     <span className="flex items-center gap-2">
                         <span className="text-sm text-text-subtle">{categoryLabel(entry.category)}</span>
                         <EngineTag engine={entry.engine} descriptionId={engineInfoId} align="end" />
                     </span>
                 </div>
-                <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-text-muted">{entry.description}</p>
-            </TransitionLink>
+                <p className="mt-1 line-clamp-2 text-sm leading-6 text-text-muted">{entry.description}</p>
+            </EntryLink>
         </div>
     );
 }

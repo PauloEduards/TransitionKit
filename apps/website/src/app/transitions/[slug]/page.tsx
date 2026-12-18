@@ -36,13 +36,13 @@ export default async function TransitionPage({ params }: Props) {
     const sources = await readTransitionSources(entry.pascalName);
 
     return (
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:px-8">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-6 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:px-8">
             <div className="hidden lg:block">
                 <LibrarySidebar current={entry.slug} />
             </div>
 
-            <main className="min-w-0 space-y-12 outline-none">
-                <header className="space-y-3">
+            <main className="min-w-0 space-y-6 outline-none">
+                <header className="space-y-1.5">
                     <div className="flex items-center justify-between gap-4">
                         <div className="flex items-center gap-2">
                             <p className="text-sm text-text-subtle">{categoryLabel(entry.category)}</p>
@@ -52,13 +52,15 @@ export default async function TransitionPage({ params }: Props) {
                             All transitions
                         </Button>
                     </div>
-                    <h1 className="text-4xl font-semibold tracking-tight text-text sm:text-5xl">{entry.name}</h1>
-                    <p className="max-w-2xl text-base leading-7 text-text-muted">{entry.description}</p>
+                    <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">{entry.name}</h1>
+                    <p className="max-w-2xl text-sm leading-6 text-text-muted">{entry.description}</p>
                 </header>
 
                 <TransitionStudio slug={entry.slug} sources={sources} />
 
-                <RelatedTransitions slug={entry.slug} category={entry.category} />
+                <div className="pt-6">
+                    <RelatedTransitions slug={entry.slug} category={entry.category} />
+                </div>
             </main>
         </div>
     );

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function LibraryPage() {
     return (
-        <main className="mx-auto max-w-7xl space-y-10 px-4 py-14 outline-none sm:px-6 lg:px-8">
+        <main className="mx-auto max-w-7xl space-y-8 px-4 py-12 outline-none sm:px-6 lg:px-8">
             <header className="max-w-2xl space-y-3">
                 <h1 className="text-4xl font-semibold tracking-tight text-text sm:text-5xl">Library</h1>
                 <p className="text-base leading-7 text-text-muted">

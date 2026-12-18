@@ -78,7 +78,7 @@ for (const slug of webglSlugs) {
         await expect(page.getByRole("button", { name: "Play previews", exact: true })).toBeVisible();
         await expect(overlay).toHaveCount(0, slow);
 
-        await page.getByRole("button", { name: "Replay", exact: true }).click();
+        await page.getByRole("button", { name: "Play", exact: true }).click();
         // A shader canvas means the WebGL path ran: the fade fallback and direct navigation render none.
         await expect(overlay.locator("canvas[data-tmk-shader]")).toBeAttached(slow);
         await expect(overlay).toHaveCount(0, slow);
