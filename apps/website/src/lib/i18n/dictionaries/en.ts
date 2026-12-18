@@ -57,7 +57,7 @@ export const en = {
     },
     library: {
         title: "Library",
-        metaDescription: "Every TransMotionKit page transition, previewed live. Open one to customize it and copy the code.",
+        metaDescription: "Every TransitionKit page transition, previewed live. Open one to customize it and copy the code.",
         intro: (count: number) =>
             `${count} page transitions, previewed live. Open one to tune its values and copy the code.`,
         all: "All",
@@ -91,7 +91,7 @@ export const en = {
     code: {
         language: "Language",
         install: "Install",
-        installDescription: "Adds this transition and, the first time, the TransMotionKit runtime to your project.",
+        installDescription: "Adds this transition and, the first time, the TransitionKit runtime to your project.",
         useIt: "Use it",
         useItDescription: "Reflects the options you changed in Customize.",
         wrapBefore: "Wrap your app in ",

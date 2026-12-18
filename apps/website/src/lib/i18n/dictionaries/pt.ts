@@ -59,7 +59,7 @@ export const pt: Dictionary = {
     library: {
         title: "Biblioteca",
         metaDescription:
-            "Todas as transições de página do TransMotionKit, com prévia ao vivo. Abra uma para personalizar e copiar o código.",
+            "Todas as transições de página do TransitionKit, com prévia ao vivo. Abra uma para personalizar e copiar o código.",
         intro: (count: number) =>
             `${count} transições de página com prévia ao vivo. Abra uma para ajustar os valores e copiar o código.`,
         all: "Todas",
@@ -93,7 +93,7 @@ export const pt: Dictionary = {
     code: {
         language: "Linguagem",
         install: "Instalar",
-        installDescription: "Adiciona esta transição e, na primeira vez, o runtime do TransMotionKit ao seu projeto.",
+        installDescription: "Adiciona esta transição e, na primeira vez, o runtime do TransitionKit ao seu projeto.",
         useIt: "Como usar",
         useItDescription: "Reflete as opções que você mudou em Personalizar.",
         wrapBefore: "Envolva seu app com o ",

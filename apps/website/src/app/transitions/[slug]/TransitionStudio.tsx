@@ -53,7 +53,7 @@ export function TransitionStudio({ slug, sources }: { slug: string; sources: { T
             const { default: definition } = await entry.load();
             setDemo({ id: ++runs.current, definition, options: snapshot, origin });
         } catch (error) {
-            console.error("[TransMotionKit] could not load the transition to play it.", error);
+            console.error("[TransitionKit] could not load the transition to play it.", error);
         } finally {
             setLoadingDemo(false);
         }

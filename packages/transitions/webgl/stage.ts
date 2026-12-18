@@ -33,7 +33,7 @@ function compileShader(gl: WebGL2RenderingContext, type: number, source: string)
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        throw new Error(`[TransMotionKit] Shader compile failed: ${gl.getShaderInfoLog(shader)}`);
+        throw new Error(`[TransitionKit] Shader compile failed: ${gl.getShaderInfoLog(shader)}`);
     }
     return shader;
 }
@@ -49,7 +49,7 @@ function createProgram(gl: WebGL2RenderingContext, vertex: string, fragment: str
     // Flags them for deletion together with the program.
     for (const shader of shaders) gl.deleteShader(shader);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        throw new Error(`[TransMotionKit] Shader link failed: ${gl.getProgramInfoLog(program)}`);
+        throw new Error(`[TransitionKit] Shader link failed: ${gl.getProgramInfoLog(program)}`);
     }
     return program;
 }
@@ -64,9 +64,9 @@ export function createShaderStage(
         premultipliedAlpha: true,
         antialias: false,
     });
-    if (!gl) throw new Error("[TransMotionKit] WebGL2 is unavailable");
+    if (!gl) throw new Error("[TransitionKit] WebGL2 is unavailable");
     // A canvas keeps its context for life, so a lost one would only ever draw nothing.
-    if (gl.isContextLost()) throw new Error("[TransMotionKit] The WebGL2 context is lost");
+    if (gl.isContextLost()) throw new Error("[TransitionKit] The WebGL2 context is lost");
 
     let program: WebGLProgram;
     try {
@@ -214,7 +214,7 @@ export function resolveColors(colors: readonly string[], root: Element): RGB[] {
         if (rgb) return rgb;
         if (!warnedColors.has(color)) {
             warnedColors.add(color);
-            console.warn(`[TransMotionKit] Cannot read the color "${color}"; drawing black instead.`);
+            console.warn(`[TransitionKit] Cannot read the color "${color}"; drawing black instead.`);
         }
         return [0, 0, 0];
     });

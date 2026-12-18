@@ -49,9 +49,9 @@ const fileLink = (name: string) => (
 );
 
 const en: InstallationCopy = {
-    metaDescription: "Add TransMotionKit page transitions to a Next.js App Router project with the shadcn CLI.",
+    metaDescription: "Add TransitionKit page transitions to a Next.js App Router project with the shadcn CLI.",
     title: "Installation",
-    intro: "TransMotionKit copies transitions into your project as source files. Set it up once, then add transitions whenever you need them.",
+    intro: "TransitionKit copies transitions into your project as source files. Set it up once, then add transitions whenever you need them.",
     onThisPage: "On this page",
     sectionTitles: {
         requirements: "Requirements",
@@ -86,7 +86,7 @@ const en: InstallationCopy = {
         ),
         after: (
             <p>
-                The first install also adds the runtime to <code>components/transmotionkit/runtime</code>. Later
+                The first install also adds the runtime to <code>components/transitionkit/runtime</code>. Later
                 installs reuse it.
             </p>
         ),
@@ -145,12 +145,12 @@ const en: InstallationCopy = {
         <>
             <p>
                 Prefer not to use the CLI? Open a transition&apos;s Code tab, copy the source into{" "}
-                <code>components/transmotionkit/transitions</code>, copy the runtime files the same way, and install{" "}
+                <code>components/transitionkit/transitions</code>, copy the runtime files the same way, and install{" "}
                 <code>gsap</code> and <code>@gsap/react</code>.
             </p>
             <p>
                 WebGL transitions also need <code>stage.ts</code>, <code>glsl.ts</code> and{" "}
-                <code>shaderTransition.tsx</code> in <code>components/transmotionkit/webgl</code>. GSAP transitions do
+                <code>shaderTransition.tsx</code> in <code>components/transitionkit/webgl</code>. GSAP transitions do
                 not.
             </p>
             <p>
@@ -163,9 +163,9 @@ const en: InstallationCopy = {
 
 const pt: InstallationCopy = {
     metaDescription:
-        "Adicione as transições de página do TransMotionKit a um projeto Next.js com App Router usando a CLI do shadcn.",
+        "Adicione as transições de página do TransitionKit a um projeto Next.js com App Router usando a CLI do shadcn.",
     title: "Instalação",
-    intro: "O TransMotionKit copia as transições para o seu projeto como arquivos de código-fonte. Configure uma vez e adicione transições sempre que precisar.",
+    intro: "O TransitionKit copia as transições para o seu projeto como arquivos de código-fonte. Configure uma vez e adicione transições sempre que precisar.",
     onThisPage: "Nesta página",
     sectionTitles: {
         requirements: "Requisitos",
@@ -200,7 +200,7 @@ const pt: InstallationCopy = {
         ),
         after: (
             <p>
-                A primeira instalação também adiciona o runtime em <code>components/transmotionkit/runtime</code>. As
+                A primeira instalação também adiciona o runtime em <code>components/transitionkit/runtime</code>. As
                 seguintes reaproveitam esse runtime.
             </p>
         ),
@@ -262,12 +262,12 @@ const pt: InstallationCopy = {
         <>
             <p>
                 Prefere não usar a CLI? Abra a aba Código de uma transição, copie o código-fonte para{" "}
-                <code>components/transmotionkit/transitions</code>, copie os arquivos do runtime do mesmo jeito e
+                <code>components/transitionkit/transitions</code>, copie os arquivos do runtime do mesmo jeito e
                 instale <code>gsap</code> e <code>@gsap/react</code>.
             </p>
             <p>
                 As transições WebGL também precisam de <code>stage.ts</code>, <code>glsl.ts</code> e{" "}
-                <code>shaderTransition.tsx</code> em <code>components/transmotionkit/webgl</code>. As transições GSAP
+                <code>shaderTransition.tsx</code> em <code>components/transitionkit/webgl</code>. As transições GSAP
                 não.
             </p>
             <p>

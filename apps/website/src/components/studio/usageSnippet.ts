@@ -2,7 +2,7 @@ import type { CatalogEntry } from "@transmotionkit/transitions/meta/catalog";
 
 import { previewDefaults } from "@/lib/catalog";
 
-const INSTALL_ROOT = "@/components/transmotionkit";
+const INSTALL_ROOT = "@/components/transitionkit";
 
 /** Stands in for the site's own photo, which does not exist in the user's project. */
 const PHOTO_LINE = `        image: "/your-image.jpg", // same origin, or served with CORS`;

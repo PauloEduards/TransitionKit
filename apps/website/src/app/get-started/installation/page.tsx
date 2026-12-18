@@ -12,8 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
     return { title: copy.title, description: copy.metaDescription };
 }
 
-const layoutCode = `import { TransitionProvider } from "@/components/transmotionkit/runtime/TransitionProvider";
-import draw from "@/components/transmotionkit/transitions/Draw";
+const layoutCode = `import { TransitionProvider } from "@/components/transitionkit/runtime/TransitionProvider";
+import draw from "@/components/transitionkit/transitions/Draw";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
@@ -25,8 +25,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     );
 }`;
 
-const linkCode = `import { TransitionLink } from "@/components/transmotionkit/runtime/TransitionLink";
-import multiLine from "@/components/transmotionkit/transitions/MultiLine";
+const linkCode = `import { TransitionLink } from "@/components/transitionkit/runtime/TransitionLink";
+import multiLine from "@/components/transitionkit/transitions/MultiLine";
 
 // Uses the provider's default transition
 <TransitionLink href="/about">About</TransitionLink>

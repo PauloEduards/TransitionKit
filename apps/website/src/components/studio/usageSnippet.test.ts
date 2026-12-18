@@ -29,9 +29,9 @@ test("imports TransitionLink and the transition from the installed paths", () =>
     const snippet = buildUsageSnippet(entry, entry.defaults);
 
     expect(snippet).toContain(
-        'import { TransitionLink } from "@/components/transmotionkit/runtime/TransitionLink";',
+        'import { TransitionLink } from "@/components/transitionkit/runtime/TransitionLink";',
     );
-    expect(snippet).toContain('import multiLine from "@/components/transmotionkit/transitions/MultiLine";');
+    expect(snippet).toContain('import multiLine from "@/components/transitionkit/transitions/MultiLine";');
     expect(snippet).toContain("transition={multiLine}");
 });
 
