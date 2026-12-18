@@ -16,22 +16,22 @@ function setup(overrides: Partial<CircleOptions> = {}, width = 1280, height = 72
     return { root, timelines, cover: tweens(timelines.cover), reveal: tweens(timelines.reveal) };
 }
 
-test("renders one rimmed disk per color", () => {
-    const { root } = setup({ colors: ["red", "green", "blue"], ringColor: "white" });
+test("renders one borderless disk per color", () => {
+    const { root } = setup({ colors: ["red", "green", "blue"] });
     const disks = [...root.querySelectorAll<HTMLElement>(".tmk-disk")];
 
     expect(disks).toHaveLength(3);
     expect(disks.map((disk) => disk.style.background)).toEqual(["red", "green", "blue"]);
     expect(disks[0].style.borderRadius).toBe("50%");
+    expect(disks.every((disk) => disk.style.border === "")).toBe(true);
 });
 
-test("the inner circle of every disk covers the viewport corners", () => {
+test("every disk covers the viewport corners", () => {
     for (const [w, h] of [[390, 844], [1280, 720], [3840, 1080]]) {
         const { root } = setup({}, w, h);
         const size = parseFloat(root.querySelector<HTMLElement>(".tmk-mask")!.style.width);
-        const rim = parseFloat(root.querySelector<HTMLElement>(".tmk-disk")!.style.borderWidth);
 
-        expect(size / 2 - rim, `${w}x${h}`).toBeGreaterThanOrEqual(Math.hypot(w, h) / 2);
+        expect(size / 2, `${w}x${h}`).toBeGreaterThanOrEqual(Math.hypot(w, h) / 2);
     }
 });
 
@@ -69,4 +69,17 @@ test("each half lasts exactly `duration`", () => {
 
     expect(timelines.cover.duration()).toBeCloseTo(1.4);
     expect(timelines.reveal.duration()).toBeCloseTo(1.4);
+});
+
+// GSAP reads "1241.0px" as 1241 with the unit ".0px": start and end units then differ, every
+// in-between clip-path is invalid, and the hole only jumps open on the last frame.
+test("every number in the mask's clip paths reads as plain px to GSAP", () => {
+    const { reveal } = setup();
+    const vars = reveal[0].vars as gsap.TweenVars & { startAt?: { clipPath?: string } };
+    const units = (path: string) =>
+        path.match(/[-+=.]*\d+[.e-]*\d*[a-z%]*/g)!.map((token) => token.slice(String(parseFloat(token)).length));
+
+    for (const path of [String(vars.startAt?.clipPath), String(vars.clipPath)]) {
+        expect(new Set(units(path))).toEqual(new Set(["px"]));
+    }
 });
