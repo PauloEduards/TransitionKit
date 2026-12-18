@@ -2,6 +2,7 @@
 import { catalog, categoryLabel } from "@/lib/catalog";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/getLocale";
+import { LocaleText } from "@/lib/i18n/LocaleText";
 import { entryDescription } from "@/lib/i18n/transitionCopy";
 import { EntryLink } from "./EntryLink";
 
@@ -27,7 +28,14 @@ export async function RelatedTransitions({ slug, category }: { slug: string; cat
                             className="block h-full rounded-card border border-border p-4 transition-colors duration-(--duration-fast) hover:border-text-subtle hover:bg-surface/50"
                         >
                             <span className="block font-medium text-text">{entry.name}</span>
-                            <span className="mt-1 line-clamp-2 block text-[13px] leading-5 text-text-muted">{entryDescription(entry, locale)}</span>
+                            <span className="mt-1 block text-[13px] leading-5 text-text-muted">
+                                <LocaleText
+                                    locale={locale}
+                                    block
+                                    itemClassName="line-clamp-2"
+                                    render={(_, id) => entryDescription(entry, id)}
+                                />
+                            </span>
                         </EntryLink>
                     </li>
                 ))}

@@ -1,10 +1,10 @@
 "use client";
 
-import { useId, type KeyboardEvent } from "react";
+import { useId, type KeyboardEvent, type ReactNode } from "react";
 
 import { cx } from "@/lib/cx";
 
-type Tab<T extends string> = { value: T; label: string };
+type Tab<T extends string> = { value: T; label: ReactNode };
 
 type Props<T extends string> = {
     tabs: readonly Tab<T>[];

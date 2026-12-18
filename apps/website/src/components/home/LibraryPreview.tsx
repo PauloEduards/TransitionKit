@@ -9,7 +9,8 @@ import { PreviewStage } from "@/components/studio/PreviewStage";
 import { useInView } from "@/components/studio/useInView";
 import { Button } from "@/components/ui/Button";
 import { cardPreviewOptions, catalog } from "@/lib/catalog";
-import { useDictionary } from "@/lib/i18n/LocaleProvider";
+import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { LocaleText } from "@/lib/i18n/LocaleText";
 
 const featured = catalog.slice(0, 3);
 const teased = catalog.slice(3, 6);
@@ -39,7 +40,7 @@ function TeasedCard({ entry, className }: { entry: CatalogEntry; className?: str
 
 /** A taste of the library: three live cards, three more fading out behind a call to action. */
 export function LibraryPreview() {
-    const { home } = useDictionary();
+    const locale = useLocale();
 
     return (
         <section aria-labelledby="library-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -47,16 +48,17 @@ export function LibraryPreview() {
                 <div className="flex items-end justify-between gap-4">
                     <div className="space-y-2">
                         <h2 id="library-heading" className="text-xl font-semibold tracking-tight text-text">
-                            {home.libraryHeading}
+                            <LocaleText locale={locale} render={(d) => d.home.libraryHeading} />
                         </h2>
                         <p className="text-[13px] leading-5 text-text-muted">
-                            {home.libraryIntro}
+                            <LocaleText locale={locale} block render={(d) => d.home.libraryIntro} />
                         </p>
                     </div>
                     <span className="hidden items-center gap-2 rounded-control border border-accent/25 bg-accent/5 px-3 py-1 text-sm text-text-muted sm:inline-flex">
                         <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
                         <span>
-                            <span className="font-semibold tabular-nums text-text">{catalog.length}</span> {home.transitionsWord}
+                            <span className="font-semibold tabular-nums text-text">{catalog.length}</span>{" "}
+                            <LocaleText locale={locale} render={(d) => d.home.transitionsWord} />
                         </span>
                     </span>
                 </div>
@@ -82,7 +84,7 @@ export function LibraryPreview() {
 
                     <div className="absolute inset-0 flex items-center justify-center">
                         <Button href="/transitions" variant="secondary" className="shadow-lg backdrop-blur-sm">
-                            {home.browseFull}
+                            <LocaleText locale={locale} align="center" render={(d) => d.home.browseFull} />
                         </Button>
                     </div>
                 </div>

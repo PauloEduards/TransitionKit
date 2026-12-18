@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { tabIds, Tabs } from "@/components/ui/Tabs";
 import { findEntry, previewDefaults } from "@/lib/catalog";
 import { useDictionary, useLocale } from "@/lib/i18n/LocaleProvider";
+import { LocaleText } from "@/lib/i18n/LocaleText";
 import { localizeControls } from "@/lib/i18n/transitionCopy";
 
 type View = "preview" | "code";
@@ -33,8 +34,8 @@ export function TransitionStudio({ slug, sources }: { slug: string; sources: { T
     const locale = useLocale();
     const { studio } = useDictionary();
     const views = [
-        { value: "preview", label: studio.preview },
-        { value: "code", label: studio.code },
+        { value: "preview", label: <LocaleText locale={locale} align="center" render={(d) => d.studio.preview} /> },
+        { value: "code", label: <LocaleText locale={locale} align="center" render={(d) => d.studio.code} /> },
     ] as const;
     const controls = useMemo(() => (entry ? localizeControls(entry.controls, locale) : []), [entry, locale]);
 
@@ -87,7 +88,7 @@ export function TransitionStudio({ slug, sources }: { slug: string; sources: { T
                                     disabled={!changed}
                                     onClick={() => setOptions(clone(previewDefaults(entry)))}
                                 >
-                                    {studio.reset}
+                                    <LocaleText locale={locale} align="center" render={(d) => d.studio.reset} />
                                 </Button>
                                 <Button
                                     variant="primary"
@@ -99,7 +100,7 @@ export function TransitionStudio({ slug, sources }: { slug: string; sources: { T
                                     <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3 fill-current">
                                         <path d="M3 1.8v8.4a.6.6 0 0 0 .9.5l6.7-4.2a.6.6 0 0 0 0-1L3.9 1.3a.6.6 0 0 0-.9.5Z" />
                                     </svg>
-                                    {studio.play}
+                                    <LocaleText locale={locale} render={(d) => d.studio.play} />
                                 </Button>
                             </div>
                         </div>

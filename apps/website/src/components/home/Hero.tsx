@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/Button";
-import { getServerDictionary } from "@/lib/i18n/getLocale";
+import { getLocale } from "@/lib/i18n/getLocale";
+import { LocaleText } from "@/lib/i18n/LocaleText";
 import { SITE } from "@/lib/site";
 import { DotGrid } from "./DotGrid";
 import { HeroShowcase } from "./HeroShowcase";
@@ -18,7 +19,7 @@ function StarIcon() {
  * stage comes out the same size as the studio's.
  */
 export async function Hero() {
-    const { home } = await getServerDictionary();
+    const locale = await getLocale();
 
     return (
         <section className="relative isolate overflow-hidden">
@@ -32,17 +33,29 @@ export async function Hero() {
             <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 pb-24 pt-16 sm:px-6 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:py-10">
                 <div className="space-y-8 lg:space-y-6">
                     <h1 className="text-[clamp(2.75rem,6vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-text lg:text-4xl lg:leading-[1.08]">
-                        {home.titleBefore}
-                        <span className="text-accent">{home.titleAccent}</span>
-                        {home.titleAfter}
+                        <LocaleText
+                            locale={locale}
+                            block
+                            render={({ home }) => (
+                                <>
+                                    {home.titleBefore}
+                                    <span className="text-accent">{home.titleAccent}</span>
+                                    {home.titleAfter}
+                                </>
+                            )}
+                        />
                     </h1>
-                    <p className="max-w-md text-base leading-7 text-text-muted lg:text-sm lg:leading-6">{home.intro}</p>
+                    <p className="max-w-md text-base leading-7 text-text-muted lg:text-sm lg:leading-6">
+                        <LocaleText locale={locale} block render={(d) => d.home.intro} />
+                    </p>
 
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
-                        <Button href="/transitions">{home.browse}</Button>
+                        <Button href="/transitions">
+                            <LocaleText locale={locale} align="center" render={(d) => d.home.browse} />
+                        </Button>
                         <Button href={SITE.github} variant="secondary">
                             <StarIcon />
-                            {home.star}
+                            <LocaleText locale={locale} render={(d) => d.home.star} />
                         </Button>
                     </div>
                 </div>

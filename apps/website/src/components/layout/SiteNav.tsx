@@ -2,13 +2,13 @@ import { getServerDictionary } from "@/lib/i18n/getLocale";
 import { SITE } from "@/lib/site";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
-import { navLinkClass, NavLinks } from "./NavLinks";
+import { navLinkClass, NavLinks, type NavItem } from "./NavLinks";
 
 export async function SiteNav() {
     const { nav } = await getServerDictionary();
-    const links = [
-        { href: "/transitions", label: nav.library },
-        { href: "/get-started/installation", label: nav.installation, section: "/get-started" },
+    const links: NavItem[] = [
+        { href: "/transitions", label: "library" },
+        { href: "/get-started/installation", label: "installation", section: "/get-started" },
     ];
 
     return (

@@ -6,8 +6,8 @@ import { LibrarySidebar } from "@/components/library/LibrarySidebar";
 import { RelatedTransitions } from "@/components/library/RelatedTransitions";
 import { Button } from "@/components/ui/Button";
 import { catalog, categoryLabel, findEntry } from "@/lib/catalog";
-import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/getLocale";
+import { LocaleText } from "@/lib/i18n/LocaleText";
 import { entryDescription } from "@/lib/i18n/transitionCopy";
 import { readTransitionSources } from "@/lib/sources";
 import { TransitionStudio } from "./TransitionStudio";
@@ -53,11 +53,13 @@ export default async function TransitionPage({ params }: Props) {
                             <EngineTag engine={entry.engine} focusable />
                         </div>
                         <Button href="/transitions" variant="ghost" size="sm" className="lg:hidden">
-                            {getDictionary(locale).library.allTransitions}
+                            <LocaleText locale={locale} align="center" render={(d) => d.library.allTransitions} />
                         </Button>
                     </div>
                     <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">{entry.name}</h1>
-                    <p className="max-w-2xl text-[13px] leading-5 text-text-muted">{entryDescription(entry, locale)}</p>
+                    <p className="max-w-2xl text-[13px] leading-5 text-text-muted">
+                        <LocaleText locale={locale} block render={(_, id) => entryDescription(entry, id)} />
+                    </p>
                 </header>
 
                 <TransitionStudio slug={entry.slug} sources={sources} />

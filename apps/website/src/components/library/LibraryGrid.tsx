@@ -6,6 +6,7 @@ import { PlaybackToggle } from "@/components/studio/PlaybackToggle";
 import { catalog, categories, categoryLabel } from "@/lib/catalog";
 import { cx } from "@/lib/cx";
 import { useDictionary, useLocale } from "@/lib/i18n/LocaleProvider";
+import { LocaleText } from "@/lib/i18n/LocaleText";
 import { entryDescription } from "@/lib/i18n/transitionCopy";
 import { TransitionCard } from "./TransitionCard";
 
@@ -26,7 +27,10 @@ export function LibraryGrid() {
         );
     }, [category, query, locale]);
 
-    const chips = [{ value: ALL, label: library.all }, ...categories.map((c) => ({ value: c, label: categoryLabel(c) }))];
+    const chips = [
+        { value: ALL, label: <LocaleText locale={locale} align="center" render={(d) => d.library.all} /> },
+        ...categories.map((c) => ({ value: c, label: <>{categoryLabel(c)}</> })),
+    ];
 
     return (
         <div className="space-y-8">
