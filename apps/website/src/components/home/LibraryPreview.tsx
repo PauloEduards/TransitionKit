@@ -1,9 +1,14 @@
 "use client";
 
+import { useRef } from "react";
+import type { CatalogEntry } from "@transmotionkit/transitions/meta/catalog";
+
 import { TransitionCard } from "@/components/library/TransitionCard";
+import { usePlayback } from "@/components/studio/playback";
 import { PreviewStage } from "@/components/studio/PreviewStage";
+import { useInView } from "@/components/studio/useInView";
 import { Button } from "@/components/ui/Button";
-import { catalog, previewDefaults } from "@/lib/catalog";
+import { cardPreviewOptions, catalog } from "@/lib/catalog";
 import { useDictionary } from "@/lib/i18n/LocaleProvider";
 
 const featured = catalog.slice(0, 3);
@@ -11,6 +16,24 @@ const teased = catalog.slice(3, 6);
 
 // Fewer teased cards on narrow screens, so the row still reads as one row.
 const teaseVisibility = ["", "hidden sm:block", "hidden lg:block"];
+
+/**
+ * A blurred card that still animates while on screen. It skips the shared
+ * preview budget: the three featured cards hold every slot, and this row is
+ * only here on the home page, so it adds at most three previews.
+ */
+function TeasedCard({ entry, className }: { entry: CatalogEntry; className?: string }) {
+    const ref = useRef<HTMLLIElement>(null);
+    const visible = useInView(ref);
+    const { paused } = usePlayback();
+
+    return (
+        <li ref={ref} className={className}>
+            <PreviewStage entry={entry} options={cardPreviewOptions(entry)} autoplay={visible && !paused} />
+            <p className="mt-3 font-semibold text-text">{entry.name}</p>
+        </li>
+    );
+}
 
 /** A taste of the library: three live cards, three more fading out behind a call to action. */
 export function LibraryPreview() {
@@ -46,10 +69,7 @@ export function LibraryPreview() {
                         className="pointer-events-none grid select-none gap-x-4 opacity-40 blur-[2px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)] sm:grid-cols-2 lg:grid-cols-3"
                     >
                         {teased.map((entry, index) => (
-                            <li key={entry.slug} className={teaseVisibility[index]}>
-                                <PreviewStage entry={entry} options={previewDefaults(entry)} autoplay={false} />
-                                <p className="mt-3 font-semibold text-text">{entry.name}</p>
-                            </li>
+                            <TeasedCard key={entry.slug} entry={entry} className={teaseVisibility[index]} />
                         ))}
                     </ul>
 
