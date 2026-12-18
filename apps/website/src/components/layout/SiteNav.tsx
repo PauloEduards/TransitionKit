@@ -2,7 +2,8 @@ import { getServerDictionary } from "@/lib/i18n/getLocale";
 import { SITE } from "@/lib/site";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
-import { navLinkClass, NavLinks, type NavItem } from "./NavLinks";
+import { NavLinks, type NavItem } from "./NavLinks";
+import { navLinkClass } from "./navStyles";
 
 export async function SiteNav() {
     const { nav } = await getServerDictionary();

@@ -7,9 +7,7 @@ import { cx } from "@/lib/cx";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { LocaleText } from "@/lib/i18n/LocaleText";
-
-export const navLinkClass =
-    "rounded-control px-2 py-1.5 text-sm sm:px-3 transition-colors duration-(--duration-fast)";
+import { navLinkClass } from "./navStyles";
 
 const idle = "text-text-muted hover:bg-surface hover:text-text";
 const current = "bg-accent/10 text-accent";
