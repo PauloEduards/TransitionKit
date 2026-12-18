@@ -4,7 +4,7 @@ import { useId, useRef } from "react";
 import type { CatalogEntry } from "@transmotionkit/transitions/meta/catalog";
 
 import { PreviewStage } from "@/components/studio/PreviewStage";
-import { categoryLabel, previewDefaults } from "@/lib/catalog";
+import { cardPreviewOptions, categoryLabel } from "@/lib/catalog";
 import { usePlayback } from "@/components/studio/playback";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { entryDescription } from "@/lib/i18n/transitionCopy";
@@ -35,7 +35,7 @@ export function TransitionCard({ entry, heading: Heading = "h2" }: Props) {
             >
                 <PreviewStage
                     entry={entry}
-                    options={previewDefaults(entry)}
+                    options={cardPreviewOptions(entry)}
                     autoplay={animate}
                     className="transition-colors duration-(--duration-base) group-hover:border-text-subtle"
                 />
