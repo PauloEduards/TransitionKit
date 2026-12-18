@@ -7,6 +7,7 @@ export const en = {
     },
     nav: {
         mainLabel: "Main",
+        language: "Language",
         homeLabel: (name: string) => `${name} home`,
         library: "Library",
         installation: "Installation",

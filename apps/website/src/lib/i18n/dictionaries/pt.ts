@@ -8,6 +8,7 @@ export const pt: Dictionary = {
     },
     nav: {
         mainLabel: "Principal",
+        language: "Idioma",
         homeLabel: (name: string) => `Início do ${name}`,
         library: "Biblioteca",
         installation: "Instalação",

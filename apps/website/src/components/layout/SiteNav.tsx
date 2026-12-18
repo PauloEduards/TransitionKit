@@ -2,6 +2,7 @@ import { TransitionLink } from "@transmotionkit/transitions/runtime/TransitionLi
 
 import { getServerDictionary } from "@/lib/i18n/getLocale";
 import { SITE } from "@/lib/site";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
 
 const linkClass =
@@ -23,6 +24,7 @@ export async function SiteNav() {
                 <Logo />
 
                 <div className="flex items-center gap-1">
+                    <LanguageSwitcher className="mr-2" />
                     {links.map((link) => (
                         <TransitionLink key={link.href} href={link.href} className={linkClass}>
                             {link.label}
