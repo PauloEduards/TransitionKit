@@ -14,7 +14,9 @@ import { useDictionary } from "@/lib/i18n/LocaleProvider";
 const featured = catalog.slice(0, 3);
 const teased = catalog.slice(3, 6);
 
-// Fewer teased cards on narrow screens, so the row still reads as one row.
+// Rows stay whole at every width: phones 3 live + 1 teased (one column),
+// tablets 2 + 2, desktops 3 + 3.
+const featuredVisibility = ["", "", "sm:hidden lg:block"];
 const teaseVisibility = ["", "hidden sm:block", "hidden lg:block"];
 
 /**
@@ -60,8 +62,8 @@ export function LibraryPreview() {
                 </div>
 
                 <ul className="mt-8 grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {featured.map((entry) => (
-                        <li key={entry.slug}>
+                    {featured.map((entry, index) => (
+                        <li key={entry.slug} className={featuredVisibility[index] || undefined}>
                             <TransitionCard entry={entry} heading="h3" />
                         </li>
                     ))}
