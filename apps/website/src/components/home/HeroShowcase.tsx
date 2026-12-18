@@ -8,12 +8,14 @@ import { PlaybackToggle } from "@/components/studio/PlaybackToggle";
 import { PreviewStage } from "@/components/studio/PreviewStage";
 import { useInView } from "@/components/studio/useInView";
 import { catalog } from "@/lib/catalog";
+import { useDictionary } from "@/lib/i18n/LocaleProvider";
 
 /** Live stage that plays every transition in turn — only while on screen and not paused. */
 export function HeroShowcase() {
     const ref = useRef<HTMLElement>(null);
     const visible = useInView(ref, 0.2);
     const { paused } = usePlayback();
+    const { home } = useDictionary();
     const [index, setIndex] = useState(0);
     const entry = catalog[index % catalog.length];
     const next = useCallback(() => setIndex((i) => i + 1), []);
@@ -29,7 +31,7 @@ export function HeroShowcase() {
             />
             <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
                 <span className="text-text-muted">
-                    Playing <span className="text-text">{entry.name}</span>
+                    {home.playing} <span className="text-text">{entry.name}</span>
                 </span>
                 <span className="flex items-center gap-1">
                     <PlaybackToggle />
@@ -37,7 +39,7 @@ export function HeroShowcase() {
                         href={`/transitions/${entry.slug}`}
                         className="px-2 text-accent underline-offset-4 hover:underline"
                     >
-                        Customize this one
+                        {home.customizeThis}
                     </TransitionLink>
                 </span>
             </figcaption>

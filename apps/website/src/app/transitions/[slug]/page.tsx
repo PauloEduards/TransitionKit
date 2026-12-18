@@ -6,6 +6,7 @@ import { LibrarySidebar } from "@/components/library/LibrarySidebar";
 import { RelatedTransitions } from "@/components/library/RelatedTransitions";
 import { Button } from "@/components/ui/Button";
 import { catalog, categoryLabel, findEntry } from "@/lib/catalog";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { entryDescription } from "@/lib/i18n/transitionCopy";
 import { readTransitionSources } from "@/lib/sources";
@@ -52,7 +53,7 @@ export default async function TransitionPage({ params }: Props) {
                             <EngineTag engine={entry.engine} focusable />
                         </div>
                         <Button href="/transitions" variant="ghost" size="sm" className="lg:hidden">
-                            All transitions
+                            {getDictionary(locale).library.allTransitions}
                         </Button>
                     </div>
                     <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">{entry.name}</h1>

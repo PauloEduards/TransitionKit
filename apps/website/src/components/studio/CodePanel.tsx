@@ -6,6 +6,7 @@ import { TransitionLink } from "@transmotionkit/transitions/runtime/TransitionLi
 
 import { CodeBlock } from "@/components/ui/CodeBlock";
 import { Tabs } from "@/components/ui/Tabs";
+import { useDictionary } from "@/lib/i18n/LocaleProvider";
 import { SITE } from "@/lib/site";
 import { buildUsageSnippet } from "./usageSnippet";
 
@@ -17,6 +18,7 @@ type Props = {
     sources: Record<Lang, string>;
 };
 
+// Language names stay as they are: they are product names.
 const LANGS = [
     { value: "TS", label: "TypeScript" },
     { value: "JS", label: "JavaScript" },
@@ -38,36 +40,36 @@ function Section({ title, description, children }: { title: string; description?
 
 export function CodePanel({ entry, options, sources }: Props) {
     const [lang, setLang] = useState<Lang>("TS");
+    const { code } = useDictionary();
     const ext = lang === "TS" ? "tsx" : "jsx";
     const command = `npx shadcn@latest add ${SITE.url}/r/${entry.pascalName}-${lang}.json`;
 
     return (
         <div className="space-y-8">
-            <Tabs tabs={LANGS} value={lang} onChange={setLang} label="Language" size="sm" />
+            <Tabs tabs={LANGS} value={lang} onChange={setLang} label={code.language} size="sm" />
 
-            <Section
-                title="Install"
-                description="Adds this transition and, the first time, the TransMotionKit runtime to your project."
-            >
+            <Section title={code.install} description={code.installDescription}>
                 <CodeBlock title="Terminal" code={command} />
             </Section>
 
-            <Section title="Use it" description="Reflects the options you changed in Customize.">
+            <Section title={code.useIt} description={code.useItDescription}>
                 <CodeBlock title={`page.${ext}`} code={buildUsageSnippet(entry, options)} />
                 <p className="text-sm text-text-muted">
-                    Wrap your app in <code className="font-mono text-text">TransitionProvider</code> once — see{" "}
+                    {code.wrapBefore}
+                    <code className="font-mono text-text">TransitionProvider</code>
+                    {code.wrapAfter}
                     <TransitionLink href="/get-started/installation" className="text-accent underline-offset-4 hover:underline">
-                        Installation
+                        {code.installationLink}
                     </TransitionLink>
                     .
                 </p>
             </Section>
 
-            <Section title="Source" description="The file you own after installing. Edit anything.">
+            <Section title={code.source} description={code.sourceDescription}>
                 <CodeBlock title={`${entry.pascalName}.${ext}`} code={sources[lang]} maxHeight="32rem" />
             </Section>
 
-            <Section title="Dependencies">
+            <Section title={code.dependencies}>
                 <ul className="flex flex-wrap gap-2">
                     {DEPENDENCIES.map((dep) => (
                         <li key={dep} className="rounded-pill border border-border px-3 py-1 font-mono text-xs text-text-muted">

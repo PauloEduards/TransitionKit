@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 
 import { cx } from "@/lib/cx";
+import { useDictionary } from "@/lib/i18n/LocaleProvider";
 
 type Props = { text: string; label?: string; className?: string };
 
-export function CopyButton({ text, label = "Copy", className }: Props) {
+export function CopyButton({ text, label, className }: Props) {
+    const { copy: dict } = useDictionary();
     const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
     useEffect(() => {
@@ -37,7 +39,7 @@ export function CopyButton({ text, label = "Copy", className }: Props) {
                 className,
             )}
         >
-            {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : label}
+            {state === "copied" ? dict.copied : state === "failed" ? dict.failed : (label ?? dict.copy)}
         </button>
     );
 }

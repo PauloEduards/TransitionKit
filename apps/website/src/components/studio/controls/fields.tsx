@@ -10,6 +10,7 @@ import type {
 import { isCompleteHex, normalizeHex, sanitizeNumber } from "@transmotionkit/transitions/meta/sanitize";
 
 import { cx } from "@/lib/cx";
+import { useDictionary } from "@/lib/i18n/LocaleProvider";
 
 const shell = "flex flex-col gap-3 rounded-card border border-border bg-surface/50 p-4";
 const labelClass = "text-sm font-medium text-text";
@@ -34,12 +35,13 @@ function Field({ label, htmlFor, aside, children }: { label: string; htmlFor?: s
 /** Small "!" button; hovering or focusing it opens a card with the note. */
 function Hint({ label, text, active }: { label: string; text: string; active: boolean }) {
     const id = useId();
+    const { fields } = useDictionary();
 
     return (
         <span className="group/hint relative inline-flex">
             <button
                 type="button"
-                aria-label={`About ${label}`}
+                aria-label={fields.about(label)}
                 aria-describedby={id}
                 className={cx(
                     "flex h-5 w-5 cursor-help items-center justify-center rounded-pill border font-mono text-[11px] leading-none font-semibold",
@@ -67,6 +69,7 @@ function Hint({ label, text, active }: { label: string; text: string; active: bo
 
 export function ColorField({ control, value, onChange }: { control: ColorControl; value: string; onChange: (v: string) => void }) {
     const id = useId();
+    const { fields } = useDictionary();
     const [draft, setDraft] = useState(value);
     const [synced, setSynced] = useState(value);
 
@@ -94,7 +97,7 @@ export function ColorField({ control, value, onChange }: { control: ColorControl
                         value={draft}
                         maxLength={7}
                         spellCheck={false}
-                        aria-label={`${control.label} hex value`}
+                        aria-label={fields.hex(control.label)}
                         onChange={(event) => commitDraft(event.target.value.trim())}
                         onBlur={() => {
                             // Short "#RGB" is accepted once editing ends; anything else reverts.
@@ -107,7 +110,7 @@ export function ColorField({ control, value, onChange }: { control: ColorControl
                     <input
                         type="color"
                         value={isCompleteHex(value) ? value : "#000000"}
-                        aria-label={`${control.label} picker`}
+                        aria-label={fields.picker(control.label)}
                         onChange={(event) => onChange(event.target.value.toUpperCase())}
                         className="h-8 w-8 cursor-pointer rounded-control border border-border bg-transparent p-0.5 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-[5px] [&::-webkit-color-swatch]:border-none"
                     />

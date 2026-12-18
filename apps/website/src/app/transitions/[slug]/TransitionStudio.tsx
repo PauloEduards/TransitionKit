@@ -12,15 +12,11 @@ import { useInView } from "@/components/studio/useInView";
 import { Button } from "@/components/ui/Button";
 import { tabIds, Tabs } from "@/components/ui/Tabs";
 import { findEntry, previewDefaults } from "@/lib/catalog";
-import { useLocale } from "@/lib/i18n/LocaleProvider";
+import { useDictionary, useLocale } from "@/lib/i18n/LocaleProvider";
 import { localizeControls } from "@/lib/i18n/transitionCopy";
 
 type View = "preview" | "code";
 
-const VIEWS = [
-    { value: "preview", label: "Preview" },
-    { value: "code", label: "Code" },
-] as const;
 
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
@@ -35,6 +31,11 @@ export function TransitionStudio({ slug, sources }: { slug: string; sources: { T
     const visible = useInView(stageRef, 0.2);
     const { paused } = usePlayback();
     const locale = useLocale();
+    const { studio } = useDictionary();
+    const views = [
+        { value: "preview", label: studio.preview },
+        { value: "code", label: studio.code },
+    ] as const;
     const controls = useMemo(() => (entry ? localizeControls(entry.controls, locale) : []), [entry, locale]);
 
     if (!entry) return null;
@@ -60,7 +61,7 @@ export function TransitionStudio({ slug, sources }: { slug: string; sources: { T
 
     return (
         <div className="space-y-4">
-            <Tabs tabs={VIEWS} value={view} onChange={setView} label="Transition view" idPrefix="studio" />
+            <Tabs tabs={views} value={view} onChange={setView} label={studio.viewLabel} idPrefix="studio" />
 
             <div
                 ref={stageRef}
@@ -86,25 +87,25 @@ export function TransitionStudio({ slug, sources }: { slug: string; sources: { T
                                     disabled={!changed}
                                     onClick={() => setOptions(clone(previewDefaults(entry)))}
                                 >
-                                    Reset
+                                    {studio.reset}
                                 </Button>
                                 <Button
                                     variant="primary"
                                     size="sm"
                                     disabled={busy}
                                     onClick={play}
-                                    title="Play this transition over the whole screen"
+                                    title={studio.playTitle}
                                 >
                                     <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3 fill-current">
                                         <path d="M3 1.8v8.4a.6.6 0 0 0 .9.5l6.7-4.2a.6.6 0 0 0 0-1L3.9 1.3a.6.6 0 0 0-.9.5Z" />
                                     </svg>
-                                    Play
+                                    {studio.play}
                                 </Button>
                             </div>
                         </div>
 
                         <div className="space-y-3">
-                            <h2 className="text-lg font-semibold text-text">Customize</h2>
+                            <h2 className="text-lg font-semibold text-text">{studio.customize}</h2>
                             <CustomizePanel
                                 controls={controls}
                                 values={options}

@@ -1,20 +1,13 @@
+"use client";
+
 import { useId } from "react";
 import type { Engine } from "@transmotionkit/transitions/meta/defineMeta";
 
 import { cx } from "@/lib/cx";
+import { useDictionary } from "@/lib/i18n/LocaleProvider";
 
-export const ENGINE_INFO: Record<Engine, { label: "GSAP" | "WebGL"; description: string }> = {
-    gsap: {
-        label: "GSAP",
-        description:
-            "Animated with HTML/SVG elements driven by GSAP. Lightweight, runs in every browser, easy to tweak in code.",
-    },
-    webgl: {
-        label: "WebGL",
-        description:
-            "Drawn by the GPU in a WebGL shader. Allows organic effects like liquid and ink at a fixed cost per pixel. Needs WebGL2; falls back to a fade without it.",
-    },
-};
+/** Engine names are product names: the same in every language. The descriptions live in the dictionaries. */
+const ENGINE_LABEL: Record<Engine, "GSAP" | "WebGL"> = { gsap: "GSAP", webgl: "WebGL" };
 
 const tints: Record<Engine, string> = {
     gsap: "border-border bg-surface",
@@ -33,7 +26,8 @@ type Props = {
 export function EngineTag({ engine, focusable = false, descriptionId, align = "start" }: Props) {
     const generatedId = useId();
     const id = descriptionId ?? generatedId;
-    const { label, description } = ENGINE_INFO[engine];
+    const label = ENGINE_LABEL[engine];
+    const description = useDictionary().engine[engine];
 
     return (
         // Named group: the card link is already a `group`, and hovering the card must not open this.

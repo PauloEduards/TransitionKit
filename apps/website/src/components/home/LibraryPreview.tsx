@@ -4,6 +4,7 @@ import { TransitionCard } from "@/components/library/TransitionCard";
 import { PreviewStage } from "@/components/studio/PreviewStage";
 import { Button } from "@/components/ui/Button";
 import { catalog, previewDefaults } from "@/lib/catalog";
+import { useDictionary } from "@/lib/i18n/LocaleProvider";
 
 const featured = catalog.slice(0, 3);
 const teased = catalog.slice(3, 6);
@@ -13,19 +14,21 @@ const teaseVisibility = ["", "hidden sm:block", "hidden lg:block"];
 
 /** A taste of the library: three live cards, three more fading out behind a call to action. */
 export function LibraryPreview() {
+    const { home } = useDictionary();
+
     return (
         <section aria-labelledby="library-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="border-t border-border/60 pt-14">
                 <div className="flex items-end justify-between gap-4">
                     <div className="space-y-2">
                         <h2 id="library-heading" className="text-2xl font-semibold tracking-tight text-text">
-                            From the library
+                            {home.libraryHeading}
                         </h2>
                         <p className="text-sm text-text-muted">
-                            Open one and the site takes you there with that same transition.
+                            {home.libraryIntro}
                         </p>
                     </div>
-                    <span className="hidden text-sm text-text-subtle sm:block">{catalog.length} transitions</span>
+                    <span className="hidden text-sm text-text-subtle sm:block">{catalog.length} {home.transitionsWord}</span>
                 </div>
 
                 <ul className="mt-8 grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -52,7 +55,7 @@ export function LibraryPreview() {
 
                     <div className="absolute inset-0 flex items-center justify-center">
                         <Button href="/transitions" variant="secondary" className="shadow-lg backdrop-blur-sm">
-                            Browse the full library
+                            {home.browseFull}
                         </Button>
                     </div>
                 </div>

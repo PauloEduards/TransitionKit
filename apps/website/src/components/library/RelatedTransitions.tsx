@@ -1,5 +1,6 @@
 
 import { catalog, categoryLabel } from "@/lib/catalog";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { entryDescription } from "@/lib/i18n/transitionCopy";
 import { EntryLink } from "./EntryLink";
@@ -11,11 +12,12 @@ export async function RelatedTransitions({ slug, category }: { slug: string; cat
     if (related.length === 0) return null;
 
     const locale = await getLocale();
+    const { library } = getDictionary(locale);
 
     return (
         <section aria-labelledby="related-heading" className="space-y-4">
             <h2 id="related-heading" className="text-lg font-semibold text-text">
-                {sameCategory.length ? "More in " + categoryLabel(category) : "More transitions"}
+                {sameCategory.length ? library.moreIn(categoryLabel(category)) : library.more}
             </h2>
             <ul className="grid gap-3 sm:grid-cols-3">
                 {related.map((entry) => (

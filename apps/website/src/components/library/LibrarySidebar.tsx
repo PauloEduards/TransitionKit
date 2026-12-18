@@ -4,10 +4,12 @@ import { useMemo, useState } from "react";
 
 import { catalog, categories, categoryLabel } from "@/lib/catalog";
 import { cx } from "@/lib/cx";
+import { useDictionary } from "@/lib/i18n/LocaleProvider";
 import { EntryLink } from "./EntryLink";
 
 export function LibrarySidebar({ current }: { current: string }) {
     const [query, setQuery] = useState("");
+    const { library } = useDictionary();
 
     const groups = useMemo(() => {
         const q = query.trim().toLowerCase();
@@ -29,13 +31,13 @@ export function LibrarySidebar({ current }: { current: string }) {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search transitions"
-                aria-label="Search transitions"
+                placeholder={library.search}
+                aria-label={library.search}
                 className="h-9 rounded-control border border-border bg-surface/50 px-3 text-sm text-text outline-none placeholder:text-text-subtle focus:border-accent/60"
             />
 
-            <nav aria-label="Transitions" className="-mx-2 flex-1 space-y-5 overflow-y-auto px-2 [scrollbar-width:none]">
-                {groups.length === 0 && <p className="px-2 text-sm text-text-subtle">No transitions match “{query}”.</p>}
+            <nav aria-label={library.sidebarLabel} className="-mx-2 flex-1 space-y-5 overflow-y-auto px-2 [scrollbar-width:none]">
+                {groups.length === 0 && <p className="px-2 text-sm text-text-subtle">{library.sidebarNoMatch(query)}</p>}
 
                 {groups.map(({ category, items }) => (
                     <div key={category}>
