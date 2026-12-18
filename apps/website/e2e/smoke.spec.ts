@@ -92,7 +92,7 @@ test("unknown slug returns 404", async ({ page }) => {
     const response = await page.goto("/transitions/nope");
 
     expect(response?.status()).toBe(404);
-    await expect(page.getByRole("heading", { name: "This page doesn't exist." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 });
 
 test.describe("with reduced motion", () => {

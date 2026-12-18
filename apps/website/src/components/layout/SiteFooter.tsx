@@ -13,12 +13,7 @@ export async function SiteFooter() {
     return (
         <footer className="border-t border-border/60">
             <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-                <div className="space-y-1">
-                    <Logo />
-                    <p className="text-sm text-text-subtle">
-                        <LocaleText locale={locale} render={(d) => d.meta.tagline} />
-                    </p>
-                </div>
+                <Logo />
 
                 <nav aria-label={footer.label} className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-text-muted">
                     <TransitionLink href="/transitions" className="hover:text-text">

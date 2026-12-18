@@ -26,13 +26,10 @@ const LANGS = [
 
 const DEPENDENCIES = ["gsap", "@gsap/react"];
 
-function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
         <section className="space-y-3">
-            <div>
-                <h3 className="text-sm font-semibold text-text">{title}</h3>
-                {description && <p className="mt-1 text-[13px] leading-5 text-text-muted">{description}</p>}
-            </div>
+            <h3 className="text-sm font-semibold text-text">{title}</h3>
             {children}
         </section>
     );
@@ -48,11 +45,11 @@ export function CodePanel({ entry, options, sources }: Props) {
         <div className="space-y-8">
             <Tabs tabs={LANGS} value={lang} onChange={setLang} label={code.language} size="sm" />
 
-            <Section title={code.install} description={code.installDescription}>
+            <Section title={code.install}>
                 <CodeBlock title="Terminal" code={command} />
             </Section>
 
-            <Section title={code.useIt} description={code.useItDescription}>
+            <Section title={code.useIt}>
                 <CodeBlock title={`page.${ext}`} code={buildUsageSnippet(entry, options)} />
                 <p className="text-[13px] leading-5 text-text-muted">
                     {code.wrapBefore}
@@ -65,7 +62,7 @@ export function CodePanel({ entry, options, sources }: Props) {
                 </p>
             </Section>
 
-            <Section title={code.source} description={code.sourceDescription}>
+            <Section title={code.source}>
                 <CodeBlock title={`${entry.pascalName}.${ext}`} code={sources[lang]} maxHeight="32rem" />
             </Section>
 

@@ -34,16 +34,7 @@ export function HeroShowcase() {
                 className="shadow-[0_40px_120px_-40px_color-mix(in_srgb,var(--color-accent)_35%,transparent)] lg:rounded-none"
             />
             <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
-                {/* The whole phrase is reserved, so a short label sits right next to the name. */}
-                <LocaleText
-                    locale={locale}
-                    className="text-text-muted"
-                    render={(d) => (
-                        <>
-                            {d.home.playing} <span className="text-text">{entry.name}</span>
-                        </>
-                    )}
-                />
+                <span className="font-medium text-text">{entry.name}</span>
                 <span className="flex items-center gap-1">
                     <PlaybackToggle />
                     <TransitionLink
