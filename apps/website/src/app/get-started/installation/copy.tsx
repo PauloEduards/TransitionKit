@@ -49,9 +49,9 @@ const fileLink = (name: string) => (
 );
 
 const en: InstallationCopy = {
-    metaDescription: "Add TransitionKit page transitions to a Next.js App Router project with the shadcn CLI.",
+    metaDescription: "Add TransitionKit to a Next.js App Router project with the shadcn CLI.",
     title: "Installation",
-    intro: "TransitionKit copies transitions into your project as source files. Set it up once, then add transitions whenever you need them.",
+    intro: "Add TransitionKit to a Next.js App Router project.",
     onThisPage: "On this page",
     sectionTitles: {
         requirements: "Requirements",
@@ -64,108 +64,89 @@ const en: InstallationCopy = {
         manual: "Manual installation",
     },
     requirements: (
-        <>
-            <ul className="list-disc space-y-0.5 pl-5">
-                <li>Next.js with the App Router</li>
-                <li>React 19</li>
-                <li>
-                    The shadcn CLI, run with <code>npx</code> — no global install needed
-                </li>
-            </ul>
-            <p>
-                GSAP and <code>@gsap/react</code> are installed for you as dependencies.
-            </p>
-        </>
+        <ul className="list-disc space-y-0.5 pl-5">
+            <li>Next.js with the App Router</li>
+            <li>React 19</li>
+            <li>
+                <code>gsap</code> and <code>@gsap/react</code>, installed by the CLI
+            </li>
+        </ul>
     ),
     install: {
         before: (
             <p>
-                Pick a transition in the {libraryLink("library")} and run its command. Swap <code>TS</code> for{" "}
-                <code>JS</code> in the name for a JavaScript project.
+                Run the command for any transition in the {libraryLink("library")}. Use <code>-JS</code> instead of{" "}
+                <code>-TS</code> for JavaScript.
             </p>
         ),
         after: (
             <p>
-                The first install also adds the runtime to <code>components/transitionkit/runtime</code>. Later
-                installs reuse it.
+                The first install also adds the runtime to <code>components/transitionkit/runtime</code>.
             </p>
         ),
     },
     provider: (
         <p>
-            Wrap your app once in <code>app/layout.tsx</code>. The provider renders the overlay and waits for the next
-            page before revealing it.
+            Wrap your app once in <code>app/layout.tsx</code>.
         </p>
     ),
     links: (
         <p>
-            <code>TransitionLink</code> works like Next&apos;s <code>Link</code>. Ctrl/Cmd-click, new tabs, external URLs
-            and same-page links keep their normal behavior.
+            Use <code>TransitionLink</code> in place of <code>Link</code>. Modified clicks, new tabs and external URLs
+            behave as usual.
         </p>
     ),
     table: { prop: "Prop", default: "Default", description: "Description" },
     providerOptions: {
-        transition: "Default transition for every link.",
+        transition: "Default transition.",
         options: "Options for the default transition.",
-        animateOnBack: "Reveal the page on browser back/forward too.",
-        reducedMotion: 'With reduced motion enabled: a short fade, or "none" for instant navigation.',
-        readyTimeout: "Longest wait (ms) for the next page before revealing anyway.",
+        animateOnBack: "Also animate browser back and forward.",
+        reducedMotion: 'Behavior with reduced motion: "fade" or "none".',
+        readyTimeout: "Max wait for the next page, in ms.",
     },
     performance: (
-        <>
-            <p>
-                Outside a transition the runtime costs nothing: no elements, timers or listeners. By default, GSAP
-                transitions animate at most 60 DOM or SVG elements and never animate layout properties. Square Fill is
-                the exception: small squares mean many cells, up to 2,500.
-            </p>
-            <p>
-                Raising options like <code>quantity</code> or lowering <code>squareSize</code> adds elements and costs
-                more on low-end phones. That trade-off is yours to make.
-            </p>
-            <p>
-                WebGL transitions draw on a canvas, only while a transition runs, at a device pixel ratio of at most 2
-                and at most 2.1 million pixels per frame. Nothing is kept alive afterwards.
-            </p>
-        </>
+        <ul className="list-disc space-y-0.5 pl-5">
+            <li>No elements, timers or listeners outside a transition.</li>
+            <li>GSAP transitions animate up to 60 elements and no layout properties.</li>
+            <li>
+                Square Fill allows up to 2,500 cells. A higher <code>quantity</code> or smaller <code>squareSize</code>{" "}
+                costs more on low-end phones.
+            </li>
+            <li>WebGL transitions render only while running, at up to 2× pixel ratio and 2.1M pixels per frame.</li>
+        </ul>
     ),
     webgl: (
-        <>
-            <p>
-                Transitions tagged WebGL are drawn by a shader and need WebGL2. Without it they fall back to a fade, so
-                navigation still works.
-            </p>
-            <p>If shadcn asks to overwrite the runtime files, accept: WebGL transitions need the current runtime.</p>
-            <p>
-                With <code>fill: &quot;image&quot;</code>, serve the photo from the same origin as your site or with
-                CORS headers. If it cannot load, the transition plays in its colors instead.
-            </p>
-        </>
+        <ul className="list-disc space-y-0.5 pl-5">
+            <li>Require WebGL2. Without it they fall back to a fade.</li>
+            <li>If the CLI asks to overwrite runtime files, accept.</li>
+            <li>
+                With <code>fill: &quot;image&quot;</code>, serve the image from your origin or with CORS. If it fails to
+                load, the transition uses its colors.
+            </li>
+        </ul>
     ),
     manual: (
         <>
             <p>
-                Prefer not to use the CLI? Open a transition&apos;s Code tab, copy the source into{" "}
-                <code>components/transitionkit/transitions</code>, copy the runtime files the same way, and install{" "}
-                <code>gsap</code> and <code>@gsap/react</code>.
+                Copy the source from a transition&apos;s Code tab into <code>components/transitionkit/transitions</code>,
+                copy the runtime files, and install <code>gsap</code> and <code>@gsap/react</code>.
             </p>
             <p>
                 WebGL transitions also need <code>stage.ts</code>, <code>glsl.ts</code> and{" "}
-                <code>shaderTransition.tsx</code> in <code>components/transitionkit/webgl</code>. GSAP transitions do
-                not.
+                <code>shaderTransition.tsx</code> in <code>components/transitionkit/webgl</code>.
             </p>
             <p>
-                The source of these shared files is in {fileLink("runtime-TS.json")} and {fileLink("webgl-TS.json")}.
-                For JavaScript, use the <code>-JS</code> files.
+                Shared files: {fileLink("runtime-TS.json")}, {fileLink("webgl-TS.json")}. Use the <code>-JS</code>{" "}
+                files for JavaScript.
             </p>
         </>
     ),
 };
 
 const pt: InstallationCopy = {
-    metaDescription:
-        "Adicione as transições de página do TransitionKit a um projeto Next.js com App Router usando a CLI do shadcn.",
+    metaDescription: "Adicione o TransitionKit a um projeto Next.js com App Router usando a CLI do shadcn.",
     title: "Instalação",
-    intro: "O TransitionKit copia as transições para o seu projeto como arquivos de código-fonte. Configure uma vez e adicione transições sempre que precisar.",
+    intro: "Adicione o TransitionKit a um projeto Next.js com App Router.",
     onThisPage: "Nesta página",
     sectionTitles: {
         requirements: "Requisitos",
@@ -178,101 +159,80 @@ const pt: InstallationCopy = {
         manual: "Instalação manual",
     },
     requirements: (
-        <>
-            <ul className="list-disc space-y-0.5 pl-5">
-                <li>Next.js com o App Router</li>
-                <li>React 19</li>
-                <li>
-                    A CLI do shadcn, executada com <code>npx</code> — sem instalação global
-                </li>
-            </ul>
-            <p>
-                O GSAP e o <code>@gsap/react</code> são instalados para você como dependências.
-            </p>
-        </>
+        <ul className="list-disc space-y-0.5 pl-5">
+            <li>Next.js com o App Router</li>
+            <li>React 19</li>
+            <li>
+                <code>gsap</code> e <code>@gsap/react</code>, instalados pela CLI
+            </li>
+        </ul>
     ),
     install: {
         before: (
             <p>
-                Escolha uma transição na {libraryLink("biblioteca")} e rode o comando dela. Troque <code>TS</code> por{" "}
-                <code>JS</code> no nome para um projeto em JavaScript.
+                Rode o comando de qualquer transição da {libraryLink("biblioteca")}. Use <code>-JS</code> no lugar de{" "}
+                <code>-TS</code> para JavaScript.
             </p>
         ),
         after: (
             <p>
-                A primeira instalação também adiciona o runtime em <code>components/transitionkit/runtime</code>. As
-                seguintes reaproveitam esse runtime.
+                A primeira instalação também adiciona o runtime em <code>components/transitionkit/runtime</code>.
             </p>
         ),
     },
     provider: (
         <p>
-            Envolva seu app uma vez em <code>app/layout.tsx</code>. O provider renderiza o overlay e espera a próxima
-            página antes de revelá-la.
+            Envolva seu app uma vez em <code>app/layout.tsx</code>.
         </p>
     ),
     links: (
         <p>
-            O <code>TransitionLink</code> funciona como o <code>Link</code> do Next. Ctrl/Cmd-clique, novas abas, URLs
-            externas e links para a mesma página mantêm o comportamento normal.
+            Use <code>TransitionLink</code> no lugar de <code>Link</code>. Cliques com modificador, novas abas e URLs
+            externas funcionam normalmente.
         </p>
     ),
     table: { prop: "Prop", default: "Padrão", description: "Descrição" },
     providerOptions: {
-        transition: "Transição padrão de todos os links.",
+        transition: "Transição padrão.",
         options: "Opções da transição padrão.",
-        animateOnBack: "Revela a página também ao voltar/avançar no navegador.",
-        reducedMotion: 'Com movimento reduzido ativado: um fade curto, ou "none" para navegação instantânea.',
-        readyTimeout: "Tempo máximo de espera (ms) pela próxima página antes de revelar mesmo assim.",
+        animateOnBack: "Anima também o voltar e avançar do navegador.",
+        reducedMotion: 'Comportamento com movimento reduzido: "fade" ou "none".',
+        readyTimeout: "Espera máxima pela próxima página, em ms.",
     },
     performance: (
-        <>
-            <p>
-                Fora de uma transição, o runtime não custa nada: nenhum elemento, timer ou listener. Por padrão, as
-                transições GSAP animam no máximo 60 elementos DOM ou SVG e nunca animam propriedades de layout. Square
-                Fill é a exceção: quadrados pequenos significam muitas células, até 2.500.
-            </p>
-            <p>
-                Aumentar opções como <code>quantity</code> ou diminuir <code>squareSize</code> adiciona elementos e
-                custa mais em celulares mais fracos. Essa escolha é sua.
-            </p>
-            <p>
-                As transições WebGL desenham num canvas, só enquanto a transição roda, com densidade de pixels de no
-                máximo 2 e no máximo 2,1 milhões de pixels por quadro. Nada fica ativo depois.
-            </p>
-        </>
+        <ul className="list-disc space-y-0.5 pl-5">
+            <li>Nenhum elemento, timer ou listener fora de uma transição.</li>
+            <li>Transições GSAP animam até 60 elementos e nenhuma propriedade de layout.</li>
+            <li>
+                O Square Fill permite até 2.500 células. Um <code>quantity</code> maior ou um <code>squareSize</code>{" "}
+                menor custa mais em celulares fracos.
+            </li>
+            <li>Transições WebGL só renderizam enquanto rodam, com densidade até 2× e 2,1M pixels por quadro.</li>
+        </ul>
     ),
     webgl: (
-        <>
-            <p>
-                As transições marcadas como WebGL são desenhadas por um shader e precisam de WebGL2. Sem ele, viram um
-                fade, e a navegação continua funcionando.
-            </p>
-            <p>
-                Se o shadcn pedir para sobrescrever os arquivos do runtime, aceite: as transições WebGL precisam do
-                runtime atual.
-            </p>
-            <p>
-                Com <code>fill: &quot;image&quot;</code>, sirva a foto da mesma origem do seu site ou com cabeçalhos
-                CORS. Se ela não carregar, a transição usa as cores definidas.
-            </p>
-        </>
+        <ul className="list-disc space-y-0.5 pl-5">
+            <li>Requerem WebGL2. Sem ele, viram um fade.</li>
+            <li>Se a CLI pedir para sobrescrever arquivos do runtime, aceite.</li>
+            <li>
+                Com <code>fill: &quot;image&quot;</code>, sirva a imagem da sua origem ou com CORS. Se ela não carregar,
+                a transição usa as cores.
+            </li>
+        </ul>
     ),
     manual: (
         <>
             <p>
-                Prefere não usar a CLI? Abra a aba Código de uma transição, copie o código-fonte para{" "}
-                <code>components/transitionkit/transitions</code>, copie os arquivos do runtime do mesmo jeito e
-                instale <code>gsap</code> e <code>@gsap/react</code>.
+                Copie o código da aba Código de uma transição para <code>components/transitionkit/transitions</code>,
+                copie os arquivos do runtime e instale <code>gsap</code> e <code>@gsap/react</code>.
             </p>
             <p>
-                As transições WebGL também precisam de <code>stage.ts</code>, <code>glsl.ts</code> e{" "}
-                <code>shaderTransition.tsx</code> em <code>components/transitionkit/webgl</code>. As transições GSAP
-                não.
+                Transições WebGL também precisam de <code>stage.ts</code>, <code>glsl.ts</code> e{" "}
+                <code>shaderTransition.tsx</code> em <code>components/transitionkit/webgl</code>.
             </p>
             <p>
-                O código desses arquivos compartilhados está em {fileLink("runtime-TS.json")} e{" "}
-                {fileLink("webgl-TS.json")}. Para JavaScript, use os arquivos <code>-JS</code>.
+                Arquivos compartilhados: {fileLink("runtime-TS.json")}, {fileLink("webgl-TS.json")}. Use os arquivos{" "}
+                <code>-JS</code> para JavaScript.
             </p>
         </>
     ),
