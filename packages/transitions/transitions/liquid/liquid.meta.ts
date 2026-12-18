@@ -5,7 +5,7 @@ export default defineMeta({
     slug: "liquid",
     name: "Liquid",
     category: "organic",
-    description: "Two blobs of liquid with soft, wavy edges spill out from the click and flood the screen, then drain back to it.",
+    description: "Liquid floods the screen from the click, then drains back.",
     engine: "webgl",
     controls: SHADER_CONTROLS,
     previewOptions: SHADER_PREVIEW,

@@ -4,11 +4,21 @@ export default defineMeta({
     slug: "square-fill",
     name: "Square Fill",
     category: "grid",
-    description: "A grid of squares pops in as a wave across the screen, then dissolves from the opposite corner.",
+    description: "Squares pop in as a wave, then dissolve from the opposite corner.",
     engine: "gsap",
     controls: [
         { key: "color", type: "color", label: "Color" },
-        { key: "squareSize", type: "number", label: "Square size (px)", min: 40, max: 320, step: 10 },
+        {
+            key: "squareSize",
+            type: "number",
+            label: "Square size (px)",
+            // The slider stops at 60; smaller squares only by typing, down to 20.
+            min: 60,
+            max: 320,
+            step: 10,
+            inputMin: 20,
+            hint: "Below 60px: thousands of squares, slower on phones.",
+        },
         { key: "duration", type: "number", label: "Duration", min: 0.4, max: 2, step: 0.05 },
         {
             key: "from",
@@ -32,4 +42,8 @@ export default defineMeta({
             ],
         },
     ],
+    // Small squares are the point of the size control: down to 20px needs
+    // thousands of cells, capped by MAX_CELLS in SquareFill.tsx.
+    // Cost: one tween of opacity + transform per cell, no layout properties.
+    budgetExceptions: ["elementCount"],
 });

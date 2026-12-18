@@ -1,12 +1,12 @@
-import { CategoryStrip } from "@/components/home/CategoryStrip";
 import { Hero } from "@/components/home/Hero";
 import { InstallTeaser } from "@/components/home/InstallTeaser";
+import { LibraryPreview } from "@/components/home/LibraryPreview";
 
 export default function Home() {
     return (
         <main className="outline-none">
             <Hero />
-            <CategoryStrip />
+            <LibraryPreview />
             <InstallTeaser />
         </main>
     );

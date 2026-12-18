@@ -1,10 +1,10 @@
 "use client";
 
-import { useId, type KeyboardEvent } from "react";
+import { useId, type KeyboardEvent, type ReactNode } from "react";
 
 import { cx } from "@/lib/cx";
 
-type Tab<T extends string> = { value: T; label: string };
+type Tab<T extends string> = { value: T; label: ReactNode };
 
 type Props<T extends string> = {
     tabs: readonly Tab<T>[];
@@ -37,7 +37,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, size = "m
             role="tablist"
             aria-label={label}
             onKeyDown={onKeyDown}
-            className="inline-flex rounded-pill border border-border bg-bg/60 p-1"
+            className="inline-flex rounded-card border border-border bg-bg/60 p-1"
         >
             {tabs.map((tab) => {
                 const selected = tab.value === value;
@@ -54,7 +54,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, size = "m
                         tabIndex={selected ? 0 : -1}
                         onClick={() => onChange(tab.value)}
                         className={cx(
-                            "rounded-pill font-medium transition-colors duration-(--duration-fast)",
+                            "rounded-control font-medium transition-colors duration-(--duration-fast)",
                             size === "sm" ? "px-3 py-1 text-xs" : "px-4 py-1.5 text-sm",
                             selected ? "bg-surface-2 text-text" : "text-text-muted hover:text-text",
                         )}

@@ -8,9 +8,14 @@ export type ColorControl = BaseControl & { type: "color" };
 
 export type NumberControl = BaseControl & {
     type: "number";
+    /** Slider range. */
     min: number;
     max: number;
     step: number;
+    /** Lowest value accepted when typed by hand, below the slider's `min`. Default: `min`. */
+    inputMin?: number;
+    /** Note shown in a card behind a "!" button next to the field. */
+    hint?: string;
 };
 
 export type SelectControl = BaseControl & {
@@ -39,7 +44,7 @@ export type TransitionMeta = {
      * Budget rules this transition is allowed to break, with the reason in a
      * comment next to it. Reviewed explicitly; keep empty whenever possible.
      */
-    budgetExceptions?: "strokeWidth"[];
+    budgetExceptions?: ("strokeWidth" | "elementCount")[];
 };
 
 export function defineMeta(meta: TransitionMeta): TransitionMeta {

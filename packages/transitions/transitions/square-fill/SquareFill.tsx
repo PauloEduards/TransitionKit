@@ -8,7 +8,7 @@ type GridOrigin = "start" | "end" | "center" | "edges" | "random";
 
 export type SquareFillOptions = {
     color?: string;
-    /** Preferred square size in px; grows when needed to stay ≤ 60 squares. */
+    /** Preferred square size in px; grows when needed to stay ≤ MAX_CELLS squares. */
     squareSize?: number;
     /** Where the wave starts. */
     from?: GridOrigin;
@@ -18,9 +18,14 @@ export type SquareFillOptions = {
     duration?: number;
 };
 
-const MAX_CELLS = 60;
+/**
+ * Cell cap. Enough for 20px squares on a 1280×720 viewport (64×36 = 2304);
+ * larger viewports get bigger squares. Far past the 60-element budget: see
+ * the `elementCount` exception in square-fill.meta.ts.
+ */
+export const MAX_CELLS = 2500;
 
-/** Square size and grid that cover the viewport with at most 60 cells. */
+/** Square size and grid that cover the viewport with at most MAX_CELLS cells. */
 export function gridFor(width: number, height: number, squareSize: number) {
     let size = Math.max(squareSize, Math.sqrt((width * height) / MAX_CELLS));
     let cols = Math.ceil(width / size);
@@ -44,7 +49,7 @@ const squareFill = defineTransition<SquareFillOptions>({
 
     defaults: {
         color: "#22D3EE",
-        squareSize: 160,
+        squareSize: 80,
         from: "start",
         exitMode: "reverse",
         duration: 1,

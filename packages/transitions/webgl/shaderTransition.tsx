@@ -98,7 +98,7 @@ export function defineShaderTransition(
 
         build({ root, width, height, origin, direction }, options) {
             const canvas = root.querySelector<HTMLCanvasElement>("canvas[data-tmk-shader]");
-            if (!canvas) throw new Error(`[TransMotionKit] ${name}: shader canvas not found`);
+            if (!canvas) throw new Error(`[TransitionKit] ${name}: shader canvas not found`);
 
             let stage = stages.get(canvas);
             if (!stage) {

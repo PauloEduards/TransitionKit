@@ -45,6 +45,13 @@ export function validateTransition(folder: string, def: AnyTransition, meta: Tra
                 } else if (!isAligned(value, control.min, control.step)) {
                     errors.push(`${where} default ${value} is not aligned to step ${control.step}`);
                 }
+                if (control.inputMin !== undefined) {
+                    if (control.inputMin > control.min) {
+                        errors.push(`${where} inputMin ${control.inputMin} is above min ${control.min}`);
+                    } else if (!isAligned(control.min, control.inputMin, control.step)) {
+                        errors.push(`${where} min ${control.min} is not a step away from inputMin ${control.inputMin}`);
+                    }
+                }
                 break;
             case "select":
                 if (!control.options.some((option) => option.value === value)) {

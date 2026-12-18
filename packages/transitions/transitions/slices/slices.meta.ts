@@ -5,7 +5,7 @@ export default defineMeta({
     slug: "slices",
     name: "Slices",
     category: "wipe",
-    description: "Seven leaning slices drop down one after another to cover the screen, then slide away in the same order.",
+    description: "Seven slanted slices drop in, then slide away.",
     engine: "webgl",
     controls: SHADER_CONTROLS,
     previewOptions: SHADER_PREVIEW,

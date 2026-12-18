@@ -69,6 +69,13 @@ test("rejects numeric default not aligned to step", () => {
     );
 });
 
+test("rejects inputMin above min, accepts it below", () => {
+    expect(validateTransition("draw", def({ n: 80 }), meta([{ ...number(60, 320, 10), inputMin: 70 }]))).toContainEqual(
+        expect.stringContaining("inputMin"),
+    );
+    expect(validateTransition("draw", def({ n: 80 }), meta([{ ...number(60, 320, 10), inputMin: 20 }]))).toEqual([]);
+});
+
 test("accepts float defaults aligned to a decimal step", () => {
     expect(validateTransition("draw", def({ n: 1.2 }), meta([number(0.4, 2, 0.05)]))).toEqual([]);
 });
@@ -163,7 +170,7 @@ describe("emitRegistry", () => {
         expect(item.name).toBe("Draw-TS");
         expect(item.registryDependencies).toEqual(["https://tmk.dev/r/runtime-TS.json"]);
         expect(item.dependencies).toEqual(["gsap", "@gsap/react"]);
-        expect(item.files[0].target).toBe("components/transmotionkit/transitions/Draw.tsx");
+        expect(item.files[0].target).toBe("components/transitionkit/transitions/Draw.tsx");
     });
 
     test("transition source imports the runtime relative to its installed location", async () => {
@@ -177,9 +184,9 @@ describe("emitRegistry", () => {
         const paths: string[] = (await readItem("runtime-TS")).files.map((f: { target: string }) => f.target);
 
         expect(paths.some((p) => p.includes("preview"))).toBe(false);
-        expect(paths).toContain("components/transmotionkit/runtime/adapters/next.ts");
-        expect(paths).toContain("components/transmotionkit/runtime/timelineTargets.ts");
-        expect(paths).toContain("components/transmotionkit/runtime/overlayOrigin.ts");
+        expect(paths).toContain("components/transitionkit/runtime/adapters/next.ts");
+        expect(paths).toContain("components/transitionkit/runtime/timelineTargets.ts");
+        expect(paths).toContain("components/transitionkit/runtime/overlayOrigin.ts");
     });
 
     test("JS items use .js/.jsx targets and contain no TypeScript syntax", async () => {
@@ -200,11 +207,11 @@ describe("emitRegistry", () => {
     test("writes webgl items with the three helper files", async () => {
         const item = await readItem("webgl-TS");
 
-        expect(item.title).toBe("TransMotionKit WebGL");
+        expect(item.title).toBe("TransitionKit WebGL");
         expect(item.files.map((f: { target: string }) => f.target)).toEqual([
-            "components/transmotionkit/webgl/stage.ts",
-            "components/transmotionkit/webgl/glsl.ts",
-            "components/transmotionkit/webgl/shaderTransition.tsx",
+            "components/transitionkit/webgl/stage.ts",
+            "components/transitionkit/webgl/glsl.ts",
+            "components/transitionkit/webgl/shaderTransition.tsx",
         ]);
     });
 
@@ -239,9 +246,9 @@ describe("emitRegistry", () => {
         const files: { target: string; content: string }[] = (await readItem("webgl-JS")).files;
 
         expect(files.map((f) => f.target)).toEqual([
-            "components/transmotionkit/webgl/stage.js",
-            "components/transmotionkit/webgl/glsl.js",
-            "components/transmotionkit/webgl/shaderTransition.jsx",
+            "components/transitionkit/webgl/stage.js",
+            "components/transitionkit/webgl/glsl.js",
+            "components/transitionkit/webgl/shaderTransition.jsx",
         ]);
         for (const file of files) {
             const result = ts.transpileModule(file.content, {

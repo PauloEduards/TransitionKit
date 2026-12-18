@@ -173,7 +173,7 @@ export function TransitionRoot({
     const handleError = useCallback(
         (current: OverlayRequest, error: unknown) => {
             if (current.id !== activeId.current) return;
-            console.error("[TransMotionKit] transition failed; navigating without it.", error);
+            console.error("[TransitionKit] transition failed; navigating without it.", error);
 
             const navigated = stateRef.current !== "covering";
             cancel();

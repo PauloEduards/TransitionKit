@@ -8,7 +8,7 @@ import { toJs } from "./toJs";
 import { validateTransition } from "./validate";
 
 const PACKAGE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const TARGET_ROOT = "components/transmotionkit";
+const TARGET_ROOT = "components/transitionkit";
 const DEPENDENCIES = ["gsap", "@gsap/react"];
 const ITEM_SCHEMA = "https://ui.shadcn.com/schema/registry-item.json";
 
@@ -61,7 +61,7 @@ async function registryFile(sourcePath: string, relTarget: string, lang: Lang, r
     }
 
     return {
-        path: `transmotionkit/${target}`,
+        path: `transitionkit/${target}`,
         type: "registry:file",
         target: `${TARGET_ROOT}/${target}`,
         content,
@@ -172,8 +172,8 @@ export async function emitRegistry({
         );
         const runtimeItem = item(
             `runtime-${lang}`,
-            "TransMotionKit runtime",
-            "Provider, link and overlay that run TransMotionKit transitions in Next.js.",
+            "TransitionKit runtime",
+            "Provider, link and overlay that run TransitionKit transitions in Next.js.",
             runtimeFiles,
         );
         await write(runtimeItem.name, runtimeItem);
@@ -184,8 +184,8 @@ export async function emitRegistry({
         );
         const webglItem = item(
             `webgl-${lang}`,
-            "TransMotionKit WebGL",
-            "WebGL2 shader helpers used by TransMotionKit's WebGL transitions.",
+            "TransitionKit WebGL",
+            "WebGL2 shader helpers used by TransitionKit's WebGL transitions.",
             webglFiles,
             [`${baseUrl}/r/runtime-${lang}.json`],
         );
@@ -209,7 +209,7 @@ export async function emitRegistry({
 
     await write("registry", {
         $schema: "https://ui.shadcn.com/schema/registry.json",
-        name: "transmotionkit",
+        name: "transitionkit",
         homepage: baseUrl,
         items: index.map((entry) => {
             const { files, ...rest } = entry as { files: RegistryFile[] };

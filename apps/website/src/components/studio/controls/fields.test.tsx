@@ -59,3 +59,44 @@ test("number field accepts a decimal comma", () => {
 
     expect(onChange).toHaveBeenCalledWith(1.5);
 });
+
+const size = {
+    key: "squareSize",
+    type: "number",
+    label: "Square size (px)",
+    min: 60,
+    max: 320,
+    step: 10,
+    inputMin: 20,
+    hint: "Below 60px performance drops.",
+} as const;
+
+test("typed values go below the slider's min, down to inputMin", () => {
+    const onChange = vi.fn();
+    render(<NumberField control={size} value={80} fallback={80} onChange={onChange} />);
+    const input = screen.getByRole("textbox");
+
+    fireEvent.change(input, { target: { value: "30" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    fireEvent.change(input, { target: { value: "5" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    expect(onChange.mock.calls).toEqual([[30], [20]]);
+    expect((screen.getByRole("slider") as HTMLInputElement).min).toBe("60");
+});
+
+test("a hint renders a '!' button described by its tooltip", () => {
+    render(<NumberField control={size} value={80} fallback={80} onChange={() => {}} />);
+    const button = screen.getByRole("button", { name: "About Square size (px)" });
+    const tooltip = screen.getByRole("tooltip", { hidden: true });
+
+    expect(button.textContent).toBe("!");
+    expect(button.getAttribute("aria-describedby")).toBe(tooltip.id);
+    expect(tooltip.textContent).toBe(size.hint);
+});
+
+test("no hint, no '!' button", () => {
+    render(<NumberField control={duration} value={1} fallback={1} onChange={() => {}} />);
+
+    expect(screen.queryByRole("button")).toBeNull();
+});

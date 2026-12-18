@@ -33,8 +33,8 @@ function writeApp(dir, lang, srcDir) {
     const ext = lang === "TS" ? "tsx" : "jsx";
     const childrenType = lang === "TS" ? ": { children: React.ReactNode }" : "";
     const files = {
-        [`app/layout.${ext}`]: `import { TransitionProvider } from "@/components/transmotionkit/runtime/TransitionProvider";
-import draw from "@/components/transmotionkit/transitions/Draw";
+        [`app/layout.${ext}`]: `import { TransitionProvider } from "@/components/transitionkit/runtime/TransitionProvider";
+import draw from "@/components/transitionkit/transitions/Draw";
 
 export default function RootLayout({ children }${childrenType}) {
     return (
@@ -46,8 +46,8 @@ export default function RootLayout({ children }${childrenType}) {
     );
 }
 `,
-        [`app/page.${ext}`]: `import { TransitionLink } from "@/components/transmotionkit/runtime/TransitionLink";
-import liquid from "@/components/transmotionkit/transitions/Liquid";
+        [`app/page.${ext}`]: `import { TransitionLink } from "@/components/transitionkit/runtime/TransitionLink";
+import liquid from "@/components/transitionkit/transitions/Liquid";
 
 export default function Home() {
     return (
@@ -61,7 +61,7 @@ export default function Home() {
     );
 }
 `,
-        [`app/about/page.${ext}`]: `import { TransitionLink } from "@/components/transmotionkit/runtime/TransitionLink";
+        [`app/about/page.${ext}`]: `import { TransitionLink } from "@/components/transitionkit/runtime/TransitionLink";
 
 export default function About() {
     return (

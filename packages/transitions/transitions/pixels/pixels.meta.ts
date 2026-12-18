@@ -5,7 +5,7 @@ export default defineMeta({
     slug: "pixels",
     name: "Pixels",
     category: "grid",
-    description: "Rounded pixels grow cell by cell in a wave from the click until the grid fills the screen, then shrink away in the same order.",
+    description: "Rounded pixels fill the grid from the click, then shrink away.",
     engine: "webgl",
     controls: SHADER_CONTROLS,
     previewOptions: SHADER_PREVIEW,

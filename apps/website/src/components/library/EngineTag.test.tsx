@@ -3,9 +3,8 @@ import { expect, test } from "vitest";
 
 import { EngineTag } from "./EngineTag";
 
-const GSAP = "Animated with HTML/SVG elements driven by GSAP. Lightweight, runs in every browser, easy to tweak in code.";
-const WEBGL =
-    "Drawn by the GPU in a WebGL shader. Allows organic effects like liquid and ink at a fixed cost per pixel. Needs WebGL2; falls back to a fade without it.";
+const GSAP = "HTML/SVG elements animated with GSAP. Runs in every browser.";
+const WEBGL = "GPU shader. Requires WebGL2; falls back to a fade.";
 
 test("renders the WebGL label and its tooltip text", () => {
     render(<EngineTag engine="webgl" />);

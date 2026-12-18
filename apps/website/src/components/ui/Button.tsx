@@ -16,7 +16,7 @@ type Props = {
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children">;
 
 const base =
-    "inline-flex items-center justify-center gap-2 rounded-pill font-medium whitespace-nowrap " +
+    "inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap " +
     "transition-[background-color,border-color,color,transform] duration-(--duration-fast) ease-(--ease-out) " +
     "active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40";
 
@@ -27,8 +27,8 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-    sm: "h-8 px-3.5 text-xs",
-    md: "h-11 px-5 text-sm",
+    sm: "h-8 rounded-control px-3.5 text-xs",
+    md: "h-11 rounded-card px-5 text-sm",
 };
 
 export function Button({ variant = "primary", size = "md", href, className, children, ...buttonProps }: Props) {

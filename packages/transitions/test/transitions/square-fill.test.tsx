@@ -1,6 +1,6 @@
 import { render } from "@testing-library/react";
 
-import squareFill, { gridFor, type SquareFillOptions } from "../../transitions/square-fill/SquareFill";
+import squareFill, { MAX_CELLS, gridFor, type SquareFillOptions } from "../../transitions/square-fill/SquareFill";
 
 function setup(overrides: Partial<SquareFillOptions> = {}, width = 1280, height = 720) {
     const options = { ...squareFill.defaults, ...overrides } as Required<SquareFillOptions>;
@@ -17,12 +17,12 @@ function setup(overrides: Partial<SquareFillOptions> = {}, width = 1280, height 
     return { root, cover: firstVars(timelines.cover), reveal: firstVars(timelines.reveal) };
 }
 
-test("gridFor never yields more than 60 cells and always covers the viewport", () => {
-    for (const [w, h] of [[390, 844], [1280, 720], [2560, 1440], [3840, 1080]]) {
-        for (const s of [40, 160, 320]) {
+test("gridFor never yields more than MAX_CELLS cells and always covers the viewport", () => {
+    for (const [w, h] of [[390, 844], [1280, 720], [1920, 1080], [2560, 1440], [3840, 1080]]) {
+        for (const s of [20, 40, 160, 320]) {
             const g = gridFor(w, h, s);
 
-            expect(g.rows * g.cols, `${w}x${h}@${s}`).toBeLessThanOrEqual(60);
+            expect(g.rows * g.cols, `${w}x${h}@${s}`).toBeLessThanOrEqual(MAX_CELLS);
             expect(g.cols * g.size).toBeGreaterThanOrEqual(w);
             expect(g.rows * g.size).toBeGreaterThanOrEqual(h);
         }
@@ -31,6 +31,11 @@ test("gridFor never yields more than 60 cells and always covers the viewport", (
 
 test("gridFor keeps the requested size when it already fits the budget", () => {
     expect(gridFor(1280, 720, 320).size).toBe(320);
+});
+
+test("20px squares fit a 1280×720 viewport and smaller", () => {
+    expect(gridFor(1280, 720, 20)).toEqual({ size: 20, rows: 36, cols: 64 });
+    expect(gridFor(390, 844, 20).size).toBe(20);
 });
 
 test("renders rows × cols cells in the configured color", () => {

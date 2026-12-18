@@ -1,5 +1,6 @@
 import { TransitionLink } from "@transmotionkit/transitions/runtime/TransitionLink";
 
+import { getServerDictionary } from "@/lib/i18n/getLocale";
 import { SITE } from "@/lib/site";
 
 /** TK monogram; same paths as public/transition-kit-monograma-tk.svg, filled with the text color. */
@@ -12,15 +13,18 @@ function Monogram({ className }: { className?: string }) {
     );
 }
 
-export function Logo() {
+/** `compact`: on phones only the monogram shows; the link keeps its accessible name. */
+export async function Logo({ compact = false }: { compact?: boolean }) {
+    const { nav } = await getServerDictionary();
+
     return (
         <TransitionLink
             href="/"
-            className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight text-text"
-            aria-label={`${SITE.name} home`}
+            className="flex items-center gap-3 text-lg font-semibold tracking-tight text-text"
+            aria-label={nav.homeLabel(SITE.name)}
         >
-            <Monogram className="h-3.5 w-auto" />
-            <span>
+            <Monogram className="h-[18px] w-auto" />
+            <span className={compact ? "hidden sm:inline" : undefined}>
                 {SITE.name}
                 <span className="text-accent">.</span>
             </span>

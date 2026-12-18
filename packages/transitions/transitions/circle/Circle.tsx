@@ -7,23 +7,26 @@ import { defineTransition } from "../../runtime/defineTransition";
 export type CircleOptions = {
     /** Disk colors, in sweep order. The last one covers the page. */
     colors?: [string, string, string];
-    /** Rim drawn around every disk. */
-    ringColor?: string;
     /** Seconds for each half (cover, reveal). */
     duration?: number;
 };
 
 /** Vertices of the polygon that approximates the reveal hole. */
 const HOLE_POINTS = 48;
-/** Rim thickness as a share of the disk diameter. */
-const RING_RATIO = 0.05;
 /** Delay between disks while covering, and the share of the half each disk takes. */
 const OFFSET = 0.125;
 const TWEEN = 0.75;
 
-/** Disk diameter whose inner circle (inside the rim) still covers the viewport corners. */
-const diskSize = (width: number, height: number) =>
-    Math.ceil((Math.hypot(width, height) / (1 - 2 * RING_RATIO)) * 1.02);
+/** Disk diameter that still covers the viewport corners. */
+const diskSize = (width: number, height: number) => Math.ceil(Math.hypot(width, height) * 1.02);
+
+/**
+ * A coordinate rounded to 0.1px, without trailing zeros. GSAP reads "1241.0px"
+ * as 1241 with the unit ".0px": the units of the two holes would then differ,
+ * every in-between clip path would be invalid, and the hole would only jump
+ * open on the last frame.
+ */
+const px = (value: number) => `${Math.round(value * 10) / 10}px`;
 
 /**
  * Clip path that keeps the whole box except a circular hole in the middle.
@@ -39,7 +42,7 @@ const holePath = (size: number, radius: number) => {
     });
     const points = [[0, 0], [size, 0], [size, size], [0, size], [0, 0], ...ring, ring[0], [0, 0]];
 
-    return `polygon(evenodd, ${points.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(", ")})`;
+    return `polygon(evenodd, ${points.map(([x, y]) => `${px(x)} ${px(y)}`).join(", ")})`;
 };
 
 const circle = defineTransition<CircleOptions>({
@@ -47,7 +50,6 @@ const circle = defineTransition<CircleOptions>({
 
     defaults: {
         colors: ["#0E7490", "#8B5CF6", "#22D3EE"],
-        ringColor: "#F1F5F9",
         duration: 1,
     },
 
@@ -73,9 +75,7 @@ const circle = defineTransition<CircleOptions>({
                         style={{
                             position: "absolute",
                             inset: 0,
-                            boxSizing: "border-box",
                             borderRadius: "50%",
-                            border: `${size * RING_RATIO}px solid ${options.ringColor}`,
                             background: color,
                         }}
                     />

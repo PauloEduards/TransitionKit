@@ -4,7 +4,7 @@ export default defineMeta({
     slug: "draw",
     name: "Draw",
     category: "draw",
-    description: "A single brush stroke sweeps across the screen and swells until it covers the page.",
+    description: "A brush stroke sweeps across and swells to cover the page.",
     engine: "gsap",
     controls: [
         { key: "color", type: "color", label: "Color" },
