@@ -48,6 +48,13 @@ test("sanitizeNumber snaps to step without float noise", () => {
     expect(sanitizeNumber("1.26", num(0.4, 2, 0.05), 1)).toBe(1.25);
 });
 
+test("sanitizeNumber lets typed values go below min down to inputMin", () => {
+    const control = { ...num(60, 320, 10), inputMin: 20 };
+    expect(sanitizeNumber("30", control, 80)).toBe(30);
+    expect(sanitizeNumber("5", control, 80)).toBe(20);
+    expect(sanitizeNumber("44", control, 80)).toBe(40);
+});
+
 test("sanitizeNumber accepts a decimal comma", () => {
     expect(sanitizeNumber("1,5", num(0.4, 2, 0.05), 1)).toBe(1.5);
 });

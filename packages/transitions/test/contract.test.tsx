@@ -79,7 +79,10 @@ describe.each(entries)("$folder", ({ folder, definition, meta }) => {
         // A shader tweens a plain progress object and draws on one canvas: no DOM targets.
         if (meta?.engine === "webgl") expect(size).toBe(0);
         else expect(size).toBeGreaterThan(0);
-        expect(size).toBeLessThanOrEqual(MAX_ELEMENTS);
+        // A declared exception caps its own count (and tests that cap itself).
+        if (!meta?.budgetExceptions?.includes("elementCount")) {
+            expect(size).toBeLessThanOrEqual(MAX_ELEMENTS);
+        }
     });
 
     test(`total duration ≤ ${MAX_DURATION}s with defaults`, () => {

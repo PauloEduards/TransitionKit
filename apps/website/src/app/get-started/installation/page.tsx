@@ -139,6 +139,7 @@ export default function InstallationPage() {
                     <p>
                         Outside a transition the runtime costs nothing: no elements, timers or listeners. By default,
                         GSAP transitions animate at most 60 DOM or SVG elements and never animate layout properties.
+                        Square Fill is the exception: small squares mean many cells, up to 2,500.
                     </p>
                     <p>
                         Raising options like <code>quantity</code> or lowering <code>squareSize</code> adds elements and

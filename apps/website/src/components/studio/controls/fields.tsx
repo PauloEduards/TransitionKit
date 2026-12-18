@@ -31,6 +31,40 @@ function Field({ label, htmlFor, aside, children }: { label: string; htmlFor?: s
     );
 }
 
+/** Small "!" button; hovering or focusing it opens a card with the note. */
+function Hint({ label, text, active }: { label: string; text: string; active: boolean }) {
+    const id = useId();
+
+    return (
+        <span className="group/hint relative inline-flex">
+            <button
+                type="button"
+                aria-label={`About ${label}`}
+                aria-describedby={id}
+                className={cx(
+                    "flex h-5 w-5 cursor-help items-center justify-center rounded-pill border font-mono text-[11px] leading-none font-semibold",
+                    "transition-colors duration-(--duration-fast)",
+                    active
+                        ? "border-accent/60 bg-accent/15 text-accent"
+                        : "border-border bg-bg text-text-muted hover:border-text-subtle hover:text-text",
+                )}
+            >
+                !
+            </button>
+            {/* Padding (not margin) bridges the gap so the pointer can move onto the card. */}
+            <span
+                role="tooltip"
+                id={id}
+                className="invisible absolute top-full right-0 z-20 w-64 max-w-[calc(100vw-8rem)] pt-2 group-hover/hint:visible group-focus-within/hint:visible"
+            >
+                <span className="block rounded-control border border-border bg-surface-2 p-3 text-left text-xs leading-5 font-normal text-text-muted shadow-lg shadow-black/40">
+                    {text}
+                </span>
+            </span>
+        </span>
+    );
+}
+
 export function ColorField({ control, value, onChange }: { control: ColorControl; value: string; onChange: (v: string) => void }) {
     const id = useId();
     const [draft, setDraft] = useState(value);
@@ -114,19 +148,23 @@ export function NumberField({
             label={control.label}
             htmlFor={id}
             aside={
-                <input
-                    id={id}
-                    inputMode="decimal"
-                    value={draft}
-                    onChange={(event) => setDraft(event.target.value)}
-                    onBlur={(event) => commit(event.target.value)}
-                    onKeyDown={(event) => {
-                        if (event.key === "Enter") commit(event.currentTarget.value);
-                    }}
-                    className={cx(inputClass, "h-8 w-16 text-right")}
-                />
+                <span className="flex items-center gap-2">
+                    {control.hint && <Hint label={control.label} text={control.hint} active={value < control.min} />}
+                    <input
+                        id={id}
+                        inputMode="decimal"
+                        value={draft}
+                        onChange={(event) => setDraft(event.target.value)}
+                        onBlur={(event) => commit(event.target.value)}
+                        onKeyDown={(event) => {
+                            if (event.key === "Enter") commit(event.currentTarget.value);
+                        }}
+                        className={cx(inputClass, "h-8 w-16 text-right")}
+                    />
+                </span>
             }
         >
+            {/* Stops at `min`; values typed below it (down to `inputMin`) park the thumb at the start. */}
             <input
                 type="range"
                 min={control.min}

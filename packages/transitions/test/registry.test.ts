@@ -69,6 +69,13 @@ test("rejects numeric default not aligned to step", () => {
     );
 });
 
+test("rejects inputMin above min, accepts it below", () => {
+    expect(validateTransition("draw", def({ n: 80 }), meta([{ ...number(60, 320, 10), inputMin: 70 }]))).toContainEqual(
+        expect.stringContaining("inputMin"),
+    );
+    expect(validateTransition("draw", def({ n: 80 }), meta([{ ...number(60, 320, 10), inputMin: 20 }]))).toEqual([]);
+});
+
 test("accepts float defaults aligned to a decimal step", () => {
     expect(validateTransition("draw", def({ n: 1.2 }), meta([number(0.4, 2, 0.05)]))).toEqual([]);
 });
