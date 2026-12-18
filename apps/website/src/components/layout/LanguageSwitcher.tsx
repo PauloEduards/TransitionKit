@@ -15,6 +15,10 @@ const OPTIONS: { locale: Locale; name: string; Flag: ComponentType<{ className?:
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
+function saveLocale(locale: Locale) {
+    document.cookie = `${LOCALE_COOKIE}=${locale}; Path=/; Max-Age=${ONE_YEAR}; SameSite=Lax`;
+}
+
 /** Two flags; the current language's flag is lit, the other dimmed. */
 export function LanguageSwitcher({ className }: { className?: string }) {
     const current = useLocale();
@@ -24,7 +28,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
 
     const choose = (locale: Locale) => {
         if (locale === current) return;
-        document.cookie = `${LOCALE_COOKIE}=${locale}; Path=/; Max-Age=${ONE_YEAR}; SameSite=Lax`;
+        saveLocale(locale);
         startTransition(() => router.refresh());
     };
 
